@@ -388,22 +388,24 @@ except (UnidentifiedImageError, OSError, ValueError) as exc:
 if slide == 2:
     with st.container(border=True, key="upload_panel"):
         render_editor_step("02", "Ort und Details", "Gib dem Entwurf einen Ort und ein Datum.")
-        location_name = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input")
-        project_date = st.date_input("Datum", key="wizard_date_input", value=st.session_state.get("wizard_date", datetime.now().date()))
-        st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
-    back_col, next_col = st.columns(2)
-    if back_col.button("Zurück", use_container_width=True): move_slide(1)
-    if next_col.button("Weiter zum Zeichnen", use_container_width=True):
-        if not location_name.strip():
-            st.error("Bitte gib einen Ortsnamen ein.")
-        else:
-            move_slide(3)
+        with st.form("wizard_details_form"):
+            location_input = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input", value=st.session_state.get("wizard_location", ""))
+            date_input = st.date_input("Datum", key="wizard_date_input", value=st.session_state.get("wizard_date", datetime.now().date()))
+            st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
+            details_submitted = st.form_submit_button("Weiter zum Zeichnen", use_container_width=True)
+        back_col, _ = st.columns(2)
+        if back_col.button("Zurück", use_container_width=True): move_slide(1)
+        if details_submitted:
+            if not location_input.strip():
+                st.error("Bitte gib einen Ortsnamen ein.")
+            else:
+                st.session_state["wizard_location"] = location_input.strip()
+                st.session_state["wizard_date"] = date_input
+                move_slide(3)
     st.stop()
 
-location_name = st.session_state.get("wizard_location_input","")
-project_date = st.session_state.get("wizard_date_input")
-if project_date is None:
-    project_date = datetime.now().date()
+location_name = st.session_state.get("wizard_location", "")
+project_date = st.session_state.get("wizard_date") or datetime.now().date()
 
 # Prepare the canvas image consistently for drawing and the later analysis slide.
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
@@ -496,8 +498,8 @@ if slide == 5:
             try: suggested_title,suggested_description=describe_project(dict(counts))
             except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
             detail=", ".join(f"{count} × {label}" for label,count in counts.items())
-            location_name = st.session_state.get("wizard_location_input", "").strip()
-            project_date = st.session_state.get("wizard_date_input") or datetime.now().date()
+            location_name = st.session_state.get("wizard_location", "").strip()
+            project_date = st.session_state.get("wizard_date") or datetime.now().date()
             generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
             st.markdown("**Beschreibung**"); st.write(generated_description)
             count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
