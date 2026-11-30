@@ -30,6 +30,7 @@ from project_store import (
     add_comment,
     describe_project,
     load_comments,
+    load_featured_project_image,
     load_projects,
     save_project,
     toggle_like,
@@ -43,7 +44,7 @@ LABELS_PATH = ROOT / "model" / "labels.txt"
 
 st.set_page_config(page_title="Meine Stadt, meine Idee", page_icon="🏙️", layout="wide")
 apply_app_theme()
-render_brand_header()
+render_brand_header(load_featured_project_image(PROJECTS_DB))
 
 def photo_canvas(
     *,
@@ -143,10 +144,9 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                       <div class="project-card-visual">
                         <img src="data:image/png;base64,{image_data}" alt="Entwurf: {escape(project['title'])}">
                         <div class="project-card-overlay">
-                          <span class="project-location">📍 {escape(location_label)}</span>
+                          <span class="project-location">{escape(location_label)}</span>
                           <h3>{escape(project['title'])}</h3>
                         </div>
-                        <span class="project-card-open" aria-hidden="true">↗</span>
                       </div>
                       <div class="project-card-copy">
                         <p>{escape(description_preview)}</p>
@@ -168,13 +168,12 @@ def show_project_details(project: dict, voter_id: str) -> None:
         "PROJEKTDETAILS",
         project["title"],
         f'{project["location"] or "Ort nicht angegeben"} · Eingereicht am {submitted_at:%d.%m.%Y um %H:%M}',
-        "🌿",
     )
 
     st.image(project["annotated_png"], caption="Projektbild · Entwurf", width=560)
 
     like_column, analysis_column = st.columns([1, 2])
-    like_label = "♥ Gefällt dir nicht mehr" if project["liked_by_viewer"] else "♡ Gefällt mir"
+    like_label = "Gefällt mir nicht mehr" if project["liked_by_viewer"] else "Gefällt mir"
     if like_column.button(f'{like_label} · {project["like_count"]}', key=f'detail_like_{project["id"]}'):
         toggle_like(project["id"], voter_id, PROJECTS_DB)
         st.rerun()
@@ -241,7 +240,6 @@ def show_start_page(voter_id: str) -> None:
         "GEMEINSAM GESTALTEN",
         "Projektübersicht",
         "Klicke ein Projektbild an, um seine Reaktionen und den Entwurf zu entdecken.",
-        "🏙️",
     )
     projects = load_projects(PROJECTS_DB, voter_id)
     selected_id = st.query_params.get("projekt")
@@ -303,7 +301,7 @@ if st.query_params.get("projekt") and "main_navigation" not in st.session_state:
 
 with st.sidebar:
     st.html(
-        "<div class='sidebar-brand'><div class='sidebar-brand-icon'>🏙️</div>"
+        "<div class='sidebar-brand'><div class='sidebar-brand-icon'>MS</div>"
         "<div>Meine Stadt,<br>meine Idee<small>GEMEINSAM GESTALTEN</small></div></div>"
     )
     selected_page = st.radio(
@@ -311,8 +309,8 @@ with st.sidebar:
         ["Start", "Eigene Projekte"],
         key="main_navigation",
         format_func=lambda page: {
-            "Start": "⌂   Start",
-            "Eigene Projekte": "▥   Eigene Projekte",
+            "Start": "Start",
+            "Eigene Projekte": "Eigene Projekte",
         }[page],
     )
 
@@ -328,7 +326,6 @@ render_page_header(
     "EIGENE PROJEKTE",
     "Neuen Vorschlag gestalten.",
     "Lade einen Ort hoch, zeichne deine Ergänzungen ein und prüfe den Vorher-Nachher-Effekt.",
-    "🔎",
 )
 
 
