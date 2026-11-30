@@ -453,7 +453,7 @@ composite=st.session_state.get("wizard_composite")
 boxes=st.session_state.get("wizard_boxes",[])
 if canvas_rgba is None or composite is None or not boxes:
     st.info("Bitte erst auf Schritt 3 zeichnen.")
-    if st.button("Zur Zeichenfläche"): move_slide(3)
+    if st.button("Zur Zeichenfläche"): move_slide(2)
     st.stop()
 with st.container(border=True,key="comparison_panel"):
     render_editor_step("04","KI-Auswertung","Deine eingezeichneten Bereiche werden klassifiziert.")
