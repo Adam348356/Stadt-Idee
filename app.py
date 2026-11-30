@@ -229,6 +229,22 @@ def show_project_details(project: dict, voter_id: str) -> None:
     st.html(f'<div class="detail-hero"><div class="detail-kicker">PROJEKT · {step} / {steps}</div></div>')
     st.html('<div class="detail-progress">'+''.join(f'<span class="detail-progress-dot {"active" if i==step else ""}"></span>' for i in range(1,steps+1))+'</div>')
 
+    # Floating controls are rendered before slide-specific st.stop() calls.
+    st.html("""
+    <style>
+    .st-key-detail_prev,.st-key-detail_next{position:fixed!important;top:50vh!important;transform:translateY(-50%)!important;z-index:9999!important;width:54px!important}
+    .st-key-detail_prev{left:calc(20rem + 1rem)!important}.st-key-detail_next{right:1rem!important}
+    .st-key-detail_prev button,.st-key-detail_next button{width:54px!important;height:54px!important;min-height:54px!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#e4f2e9)!important;color:#087344!important;border:1px solid #cce2d4!important;box-shadow:0 8px 26px rgba(8,78,48,.2)!important;font-size:1.4rem!important}
+    .st-key-detail_prev button:hover,.st-key-detail_next button:hover{transform:scale(1.08)!important}
+    @media(max-width:700px){.st-key-detail_prev{left:.4rem!important}.st-key-detail_next{right:.4rem!important}.st-key-detail_prev,.st-key-detail_next,.st-key-detail_prev button,.st-key-detail_next button{width:46px!important}.st-key-detail_prev button,.st-key-detail_next button{height:46px!important;min-height:46px!important}}
+    </style>
+    """)
+    left_nav,right_nav=st.columns(2)
+    if left_nav.button("←",key="detail_prev",disabled=step<=1):
+        st.session_state["detail_slider_step"]=step-1;st.rerun()
+    if right_nav.button("→",key="detail_next",disabled=step>=steps):
+        st.session_state["detail_slider_step"]=step+1;st.rerun()
+
     if step == 1:
         render_page_header("PROJEKT", project["title"], f'{project.get("location") or "Ort nicht angegeben"} · {submitted_at:%d.%m.%Y}')
         st.image(project["annotated_png"], use_container_width=True)
@@ -294,20 +310,6 @@ def show_project_details(project: dict, voter_id: str) -> None:
         st.button("Kommentar hinzufügen",key=f"add_comment_{project_id}",on_click=_submit_comment,args=(project_id,voter_id,author_key,body_key))
         if st.button("Projektübersicht erneut ansehen",key=f"detail_restart_{project_id}",use_container_width=True): st.session_state["detail_slider_step"]=1; st.rerun()
 
-    # Fixed, floating slide controls with the same visual language as the editor.
-    st.html("""
-    <style>
-    .st-key-detail_prev,.st-key-detail_next{position:fixed!important;top:50vh!important;transform:translateY(-50%)!important;z-index:9999!important;width:54px!important}
-    .st-key-detail_prev{left:calc(20rem + 1rem)!important}.st-key-detail_next{right:1rem!important}
-    .st-key-detail_prev button,.st-key-detail_next button{width:54px!important;height:54px!important;min-height:54px!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#e4f2e9)!important;color:#087344!important;border:1px solid #cce2d4!important;box-shadow:0 8px 26px rgba(8,78,48,.2)!important;font-size:1.4rem!important}
-    @media(max-width:700px){.st-key-detail_prev{left:.4rem!important}.st-key-detail_next{right:.4rem!important}}
-    </style>
-    """)
-    left,right=st.columns(2)
-    if left.button("←",key="detail_prev",disabled=step<=1):
-        st.session_state["detail_slider_step"]=step-1;st.rerun()
-    if right.button("→",key="detail_next",disabled=step>=steps):
-        st.session_state["detail_slider_step"]=step+1;st.rerun()
 
 def show_start_page(voter_id: str) -> None:
     render_page_header(
