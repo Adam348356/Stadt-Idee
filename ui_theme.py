@@ -415,13 +415,76 @@ def apply_app_theme() -> None:
             border-color: #c8ddce;
             box-shadow: 0 10px 27px rgba(15,57,33,.075);
         }
+        /* Premium drag-and-drop upload surface on the editor page. */
         .st-key-upload_panel [data-testid="stFileUploaderDropzone"] {
-            border: 1.5px dashed #8cb59a; border-radius: 17px;
-            background: linear-gradient(135deg,#f8fcf8,#edf6ef);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+            position: relative;
+            min-height: 176px;
+            padding: 1.25rem 1.35rem !important;
+            border: 2px dashed #91b99c !important;
+            border-radius: 21px !important;
+            background:
+                radial-gradient(circle at 12% 18%,rgba(190,220,197,.30),transparent 25%),
+                radial-gradient(circle at 88% 85%,rgba(205,229,210,.34),transparent 28%),
+                linear-gradient(140deg,#fbfefb 0%,#eff7f0 100%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.95),
+                        0 5px 16px rgba(19,73,42,.045) !important;
+            transition: border-color .2s ease, background .2s ease,
+                        box-shadow .2s ease, transform .2s ease;
         }
-        .st-key-upload_panel [data-testid="stFileUploaderDropzone"]:hover {
-            border-color: #0b7044; background: #f0f8f2;
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] > div {
+            align-items: center;
+            gap: .7rem;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] svg {
+            width: 29px !important; height: 29px !important;
+            padding: 10px;
+            box-sizing: content-box;
+            border-radius: 14px;
+            color: #0b7044 !important;
+            background: #e0f0e3;
+            transition: transform .2s ease, background .2s ease;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] p,
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] small {
+            color: #315d40 !important;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] button {
+            min-height: 2.55rem;
+            padding: .35rem 1rem !important;
+            border: 1px solid #b7d2bd !important;
+            border-radius: 12px !important;
+            color: #075333 !important;
+            background: rgba(255,255,255,.92) !important;
+            box-shadow: 0 2px 6px rgba(12,75,42,.055) !important;
+            font-weight: 760 !important;
+            transition: background .18s ease, border-color .18s ease,
+                        transform .18s ease, box-shadow .18s ease;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] button p {
+            color: #075333 !important;
+            font-weight: 760 !important;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"]:hover,
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"]:focus-within {
+            border-color: #16794a !important;
+            background:
+                radial-gradient(circle at 12% 18%,rgba(174,217,185,.38),transparent 27%),
+                linear-gradient(140deg,#f6fcf7 0%,#e8f4eb 100%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.98),
+                        0 9px 22px rgba(11,91,49,.09) !important;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"]:hover svg {
+            transform: translateY(-2px);
+            background: #d3ead8;
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] button:hover {
+            border-color: #75a986 !important;
+            background: #f4faf5 !important;
+            box-shadow: 0 4px 10px rgba(12,75,42,.09) !important;
+            transform: translateY(-1px);
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] button:hover p {
+            color: #06452b !important;
         }
         .st-key-upload_panel [role="radiogroup"] { gap: .55rem; }
         .st-key-upload_panel [role="radiogroup"] label {
@@ -479,6 +542,7 @@ def apply_app_theme() -> None:
             .editor-page-flow span { padding: .28rem .5rem; font-size: .66rem; }
             .editor-page-flow i { width: 8px; }
             .editor-step-number { width: 37px; height: 37px; flex-basis: 37px; }
+            .st-key-upload_panel [data-testid="stFileUploaderDropzone"] { min-height: 150px; padding: .9rem !important; border-radius: 18px !important; }
         }
         </style>
         """
