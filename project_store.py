@@ -35,6 +35,7 @@ def _connect(database: Path) -> sqlite3.Connection:
             title TEXT NOT NULL,
             description TEXT NOT NULL,
             location TEXT NOT NULL DEFAULT '',
+            city TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             counts_json TEXT NOT NULL,
             items_json TEXT NOT NULL,
@@ -49,6 +50,8 @@ def _connect(database: Path) -> sqlite3.Connection:
     }
     if "location" not in project_columns:
         connection.execute("ALTER TABLE projects ADD COLUMN location TEXT NOT NULL DEFAULT ''")
+    if "city" not in project_columns:
+        connection.execute("ALTER TABLE projects ADD COLUMN city TEXT NOT NULL DEFAULT ''")
     connection.execute(
         """CREATE TABLE IF NOT EXISTS project_comments (
                id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -160,10 +163,12 @@ def save_project(
     annotated: np.ndarray,
     database: Path = PROJECTS_DB,
     location: str = "",
+    city: str = "",
 ) -> str:
     clean_title = title.strip()
     clean_description = description.strip()
     clean_location = location.strip()[:120]
+    clean_city = city.strip()[:100]
     if not clean_title or not clean_description:
         raise ValueError("Titel und Beschreibung dürfen nicht leer sein.")
 
@@ -179,14 +184,15 @@ def save_project(
     try:
         connection.execute(
             """INSERT INTO projects
-               (id, title, description, location, created_at, counts_json, items_json,
+               (id, title, description, location, city, created_at, counts_json, items_json,
                 original_png, edited_png, annotated_png)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 project_id,
                 clean_title,
                 clean_description,
                 clean_location,
+                clean_city,
                 datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 json.dumps(counts, ensure_ascii=False),
                 json.dumps(serializable_items, ensure_ascii=False),
@@ -204,13 +210,13 @@ def save_project(
     return project_id
 
 
-def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None) -> list[dict]:
+def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None, city: str | None = None) -> list[dict]:
     if not database.exists():
         return []
     connection = _connect(database)
     try:
         rows = connection.execute(
-            """SELECT id, title, description, location, created_at, counts_json, items_json,
+            """SELECT id, title, description, location, city, created_at, counts_json, items_json,
                       original_png, edited_png, annotated_png,
                       (SELECT COUNT(*) FROM project_likes l WHERE l.project_id = p.id) AS like_count,
                       (SELECT COUNT(*) FROM project_comments c WHERE c.project_id = p.id) AS comment_count,
@@ -222,9 +228,13 @@ def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None) -> 
     finally:
         connection.close()
 
+    if city:
+        rows = [row for row in rows if str(row["city"] or "").strip().casefold() == city.strip().casefold()]
+
     return [
         {
             "id": row["id"],
+            "city": row["city"],
             "title": row["title"],
             "description": row["description"],
             "location": row["location"],
