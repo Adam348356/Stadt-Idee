@@ -218,33 +218,35 @@ def apply_app_theme() -> None:
         }
         .block-container { max-width: 1160px; padding-top: 1.05rem; padding-bottom: 3rem; }
         .brand-header {
-            display: flex; align-items: center; gap: .9rem;
-            margin: .15rem 0 1.15rem; padding: .85rem 1rem;
-            border: 1px solid #e5ebe6; border-radius: 20px;
-            background: rgba(255,255,255,.96);
-            box-shadow: 0 5px 18px rgba(18,52,30,.055);
+            position: relative; isolation: isolate; display: flex; align-items: flex-end;
+            overflow: hidden; min-height: 138px; margin: .15rem 0 1.15rem;
+            padding: 1.35rem 1.55rem; border: 0; border-radius: 20px;
+            background: linear-gradient(120deg,#075333,#063e2b);
+            box-shadow: 0 7px 22px rgba(18,52,30,.12);
         }
-        .brand-header-mark {
-            display: block; overflow: hidden; flex: 0 0 58px; width: 58px; height: 58px;
-            border-radius: 17px; color: #fff;
-            background: linear-gradient(145deg,#0d7547,#063e2b);
-            box-shadow: 0 5px 12px rgba(7,83,51,.18);
-        }
-        .brand-header-mark img {
+        .brand-header-image {
+            position: absolute; z-index: -2; inset: 0;
             display: block; width: 100%; height: 100%;
-            object-fit: cover; border: 0; border-radius: inherit;
+            object-fit: cover; object-position: center 54%;
+            border: 0; border-radius: inherit;
         }
-        .brand-header-mark-fallback {
-            display: grid; place-items: center; width: 100%; height: 100%;
-            color: #fff; font-size: 1rem; font-weight: 850; letter-spacing: -.04em;
+        .brand-header::before {
+            content: ""; position: absolute; z-index: -1; inset: 0;
+            background: linear-gradient(90deg,
+                rgba(2,34,21,.88) 0%,
+                rgba(3,43,27,.70) 48%,
+                rgba(3,43,27,.30) 100%);
         }
-        .brand-header-copy { min-width: 0; }
+        .brand-header-copy { position: relative; z-index: 1; min-width: 0; max-width: 760px; }
         .brand-header-title {
-            margin: 0; color: #17231c; font-size: clamp(1.22rem,2.4vw,1.72rem);
+            margin: 0; color: #fff; font-size: clamp(1.45rem,3vw,2.15rem);
             font-weight: 850; letter-spacing: -.045em; line-height: 1.05;
+            text-shadow: 0 2px 9px rgba(0,0,0,.25);
         }
         .brand-header-subtitle {
-            margin: .28rem 0 0; color: #647168; font-size: .88rem; font-weight: 520;
+            margin: .38rem 0 0; color: rgba(255,255,255,.92);
+            font-size: clamp(.85rem,1.35vw,1rem); font-weight: 560;
+            text-shadow: 0 1px 5px rgba(0,0,0,.3);
         }
         .page-hero {
             position: relative; display: flex; align-items: center; gap: 1rem;
@@ -324,10 +326,9 @@ def apply_app_theme() -> None:
         }
         @media (max-width: 700px) {
             .block-container { padding: .65rem .8rem 2rem; }
-            .brand-header { gap: .72rem; padding: .72rem .8rem; border-radius: 17px; }
-            .brand-header-mark { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
-            .brand-header-title { font-size: 1.28rem; }
-            .brand-header-subtitle { font-size: .79rem; }
+            .brand-header { min-height: 112px; padding: 1rem 1.05rem; border-radius: 17px; }
+            .brand-header-title { font-size: 1.5rem; }
+            .brand-header-subtitle { font-size: .82rem; }
             .page-hero { padding: .9rem; gap: .75rem; border-radius: 17px; }
             .page-hero-icon { width: 46px; height: 46px; flex-basis: 46px; border-radius: 13px; font-size: 1.3rem; }
             .page-hero h1 { font-size: 1.48rem !important; }
@@ -340,20 +341,20 @@ def apply_app_theme() -> None:
 
 
 def render_brand_header(project_image: bytes | None = None) -> None:
-    """Render the app identity with a real project preview in its rounded mark."""
+    """Render the app identity over a full-width project-photo banner."""
+    image = ""
     if project_image:
         image_data = b64encode(project_image).decode("ascii")
-        mark = (
-            f'<img src="data:image/png;base64,{image_data}" '
-            'alt="Vorschaubild eines Stadtprojekts">'
+        image = (
+            f'<img class="brand-header-image" '
+            f'src="data:image/png;base64,{image_data}" '
+            'alt="" aria-hidden="true">'
         )
-    else:
-        mark = '<span class="brand-header-mark-fallback">MS</span>'
 
     st.html(
         f"""
         <header class="brand-header">
-          <div class="brand-header-mark">{mark}</div>
+          {image}
           <div class="brand-header-copy">
             <div class="brand-header-title">Meine Stadt. Meine Idee.</div>
             <div class="brand-header-subtitle">Gemeinsam gestalten. Lebenswerte Orte schaffen.</div>
