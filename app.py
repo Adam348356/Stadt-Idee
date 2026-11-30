@@ -538,7 +538,9 @@ if selected_page == "Stadtkarte":
                 if not address:
                     unmapped.append(project)
                     continue
-                coordinates = geocode_city_location(address)
+                city_suffix = str(st.session_state.get("account_city", "")).strip()
+                geocode_query = address if city_suffix.casefold() in address.casefold() else f"{address}, {city_suffix}"
+                coordinates = geocode_city_location(geocode_query)
                 if coordinates:
                     mapped.append({
                         "latitude": coordinates[0],
@@ -552,8 +554,28 @@ if selected_page == "Stadtkarte":
                     unmapped.append(project)
 
         if mapped:
-            st.map(pd.DataFrame(mapped), latitude="latitude", longitude="longitude", color="color", use_container_width=True)
-            st.caption(f"{len(mapped)} Projektorte auf der Karte · {len(projects_for_map)} Projekte insgesamt")
+            import pydeck as pdk
+            color_rgb = {
+                "#23834b": [35, 131, 75],
+                "#2878c7": [40, 120, 199],
+                "#e39a24": [227, 154, 36],
+                "#8855bb": [136, 85, 187],
+                "#64748b": [100, 116, 139],
+            }
+            map_frame = pd.DataFrame(mapped)
+            map_frame["marker_color"] = map_frame["color"].map(color_rgb)
+            view_center = city_coordinates or (map_frame["latitude"].mean(), map_frame["longitude"].mean())
+            deck = pdk.Deck(
+                layers=[pdk.Layer(
+                    "ScatterplotLayer", data=map_frame, get_position="[longitude, latitude]",
+                    get_fill_color="marker_color", get_radius=90, radius_min_pixels=7,
+                    radius_max_pixels=16, pickable=True, auto_highlight=True,
+                )],
+                initial_view_state=pdk.ViewState(latitude=view_center[0], longitude=view_center[1], zoom=11, pitch=0),
+                tooltip={"text": "{Projekt}\\n{Ort}\\n{Kategorie}"},
+            )
+            st.pydeck_chart(deck, use_container_width=True)
+            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
         else:
             st.info("Noch konnten keine Projektorte auf der Karte dargestellt werden. Prüfe, ob die Ortsangaben möglichst genau sind.")
 
