@@ -544,6 +544,43 @@ def apply_app_theme() -> None:
             .editor-step-number { width: 37px; height: 37px; flex-basis: 37px; }
             .st-key-upload_panel [data-testid="stFileUploaderDropzone"] { min-height: 150px; padding: .9rem !important; border-radius: 18px !important; }
         }
+
+        .projects-section-heading {
+            display: flex; align-items: center; gap: .85rem;
+            margin: .25rem 0 1.15rem; padding: .2rem .1rem;
+        }
+        .projects-section-accent {
+            width: 5px; height: 43px; flex: 0 0 5px;
+            border-radius: 999px;
+            background: linear-gradient(180deg,#16804d,#063e2b);
+            box-shadow: 0 3px 9px rgba(7,83,51,.18);
+        }
+        .projects-section-copy { min-width: max-content; }
+        .projects-section-kicker {
+            margin: 0 0 .17rem; color: #18804e;
+            font-size: .64rem; font-weight: 850; letter-spacing: .16em;
+        }
+        .projects-section-title {
+            margin: 0; color: #17231c; font-size: clamp(1.25rem,2vw,1.58rem);
+            line-height: 1.08; font-weight: 850; letter-spacing: -.045em;
+        }
+        .projects-section-line {
+            height: 1px; flex: 1 1 auto; margin: .55rem .15rem 0;
+            background: linear-gradient(90deg,#d9e7dc,rgba(217,231,220,0));
+        }
+        .projects-section-count {
+            margin-top: .55rem; padding: .34rem .68rem;
+            border: 1px solid #dceade; border-radius: 999px;
+            background: #edf5ee; color: #326344;
+            font-size: .64rem; font-weight: 800; letter-spacing: .08em;
+            white-space: nowrap;
+        }
+        @media (max-width: 520px) {
+            .projects-section-heading { gap: .65rem; }
+            .projects-section-count { font-size: .59rem; padding: .3rem .5rem; }
+            .projects-section-copy { min-width: 0; }
+            .projects-section-title { font-size: 1.24rem; }
+        }
         </style>
         """
     )
@@ -583,6 +620,24 @@ def render_page_header(eyebrow: str, title: str, description: str) -> None:
             <p>{escape(description)}</p>
           </div>
         </section>
+        """
+    )
+
+
+def render_projects_section_heading(project_count: int) -> None:
+    """Render the visual heading above the most popular project cards."""
+    count_label = "PROJEKT" if project_count == 1 else "PROJEKTE"
+    st.html(
+        f"""
+        <div class="projects-section-heading">
+          <span class="projects-section-accent" aria-hidden="true"></span>
+          <div class="projects-section-copy">
+            <div class="projects-section-kicker">ENTDECKEN</div>
+            <h2 class="projects-section-title">Beliebteste Projekte</h2>
+          </div>
+          <span class="projects-section-line" aria-hidden="true"></span>
+          <span class="projects-section-count">{project_count} {count_label}</span>
+        </div>
         """
     )
 
