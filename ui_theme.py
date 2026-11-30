@@ -710,8 +710,13 @@ def apply_app_theme() -> None:
         .st-key-profile_avatar_panel [data-testid="stImage"] img { width:220px !important; height:220px !important; object-fit:cover !important; border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
         .st-key-profile_avatar_panel button { border-radius:999px !important; }
 
-        /* Transparent click surface covers the whole project card, no visible button */
-        [class*="st-key-project_card_"] { position:relative !important; }
+        /* Card avatar: keep the full circle visible above the image frame */
+        .project-post-frame { padding-top:14px !important; margin-top:10px !important; overflow:visible !important; }
+        .project-post-avatar { left:auto !important; right:12px !important; top:-18px !important; width:66px !important; height:66px !important; z-index:5 !important; }
+        .project-post-avatar-fallback { position:absolute !important; right:12px !important; top:-18px !important; width:66px !important; height:66px !important; border-radius:50% !important; z-index:5 !important; border:5px solid white !important; outline:3px solid #16804d !important; box-shadow:0 5px 16px rgba(7,83,51,.18) !important; box-sizing:border-box !important; }
+        .city-project-card { overflow:visible !important; }
+        .project-card-visual { overflow:hidden !important; border-radius:0 0 20px 20px !important; }
+        [class*="st-key-project_card_"] { position:relative !important; overflow:visible !important; }
         [class*="st-key-project_card_"] button {
             position:absolute !important; inset:0 !important;
             width:100% !important; height:100% !important; min-height:100% !important;
