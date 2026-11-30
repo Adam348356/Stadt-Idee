@@ -308,7 +308,7 @@ with st.sidebar:
         "<div>Meine Stadt,<br>meine Idee<small>GEMEINSAM GESTALTEN</small></div></div>"
     )
     selected_page = st.radio(
-        "Navigation",
+        "Menü",
         ["Start", "Eigene Projekte"],
         key="main_navigation",
         format_func=lambda page: {
