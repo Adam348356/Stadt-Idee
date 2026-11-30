@@ -397,13 +397,13 @@ if slide == 2:
         if not location_name.strip():
             st.error("Bitte gib einen Ortsnamen ein.")
         else:
-            st.session_state["wizard_location"] = location_name.strip()
-            st.session_state["wizard_date"] = project_date
+            st.session_state["wizard_location_input"] = location_name.strip()
+            st.session_state["wizard_date_input"] = project_date
             move_slide(3)
     st.stop()
 
-location_name = st.session_state.get("wizard_location","")
-project_date = st.session_state.get("wizard_date")
+location_name = st.session_state.get("wizard_location_input","")
+project_date = st.session_state.get("wizard_date_input")
 if project_date is None:
     project_date = datetime.now().date()
 
@@ -498,8 +498,8 @@ if slide == 5:
             try: suggested_title,suggested_description=describe_project(dict(counts))
             except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
             detail=", ".join(f"{count} × {label}" for label,count in counts.items())
-            location_name = st.session_state.get("wizard_location", "").strip()
-            project_date = st.session_state.get("wizard_date") or datetime.now().date()
+            location_name = st.session_state.get("wizard_location_input", "").strip()
+            project_date = st.session_state.get("wizard_date_input") or datetime.now().date()
             generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
             st.markdown("**Beschreibung**"); st.write(generated_description)
             count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
