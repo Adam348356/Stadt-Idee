@@ -327,29 +327,58 @@ if selected_page == "Stadtkarte":
         import pandas as pd
         from geopy.geocoders import Nominatim
         from geopy.exc import GeocoderUnavailable, GeocoderTimedOut
+
         @st.cache_data(show_spinner=False)
         def geocode_city_location(address):
             try:
                 geolocator = Nominatim(user_agent="meine_stadt_meine_idee")
                 point = geolocator.geocode(address, timeout=8)
                 return (point.latitude, point.longitude) if point else None
-            except (GeocoderUnavailable, GeocoderTimedOut, Exception):
+            except Exception:
                 return None
+
+        st.markdown("#### Projekte auf der Karte")
+        st.caption("Die Karte nutzt die bei der Einreichung angegebene Adresse oder Ortsbeschreibung.")
         with st.spinner("Projektorte werden auf der Karte gesucht …"):
             mapped = []
+            unmapped = []
             for project in projects_for_map:
-                address = project.get("location", "").strip()
-                if not address: continue
+                address = str(project.get("location", "")).strip()
+                if not address:
+                    unmapped.append(project)
+                    continue
                 coordinates = geocode_city_location(address)
                 if coordinates:
-                    mapped.append({"latitude": coordinates[0], "longitude": coordinates[1], "Projekt": project["title"], "Ort": address})
+                    mapped.append({
+                        "latitude": coordinates[0],
+                        "longitude": coordinates[1],
+                        "Projekt": project["title"],
+                        "Ort": address,
+                    })
+                else:
+                    unmapped.append(project)
+
         if mapped:
             st.map(pd.DataFrame(mapped), latitude="latitude", longitude="longitude", use_container_width=True)
-            st.caption(f"{len(mapped)} von {len(projects_for_map)} Projektorten konnten auf der Karte dargestellt werden.")
-            for project in projects_for_map:
-                st.markdown(f'**{project["title"]}** · {project["location"]}')
+            st.caption(f"{len(mapped)} Projektorte auf der Karte · {len(projects_for_map)} Projekte insgesamt")
         else:
-            st.info("Die Projektorte konnten nicht geordnet auf der Karte dargestellt werden. Bitte prüfe die Ortsangaben.")
+            st.info("Noch konnten keine Projektorte auf der Karte dargestellt werden. Prüfe, ob die Ortsangaben möglichst genau sind.")
+
+        st.markdown("#### Eingereichte Ideen")
+        for project in projects_for_map:
+            image_data = b64encode(project["edited_png"]).decode("ascii")
+            with st.container(border=True):
+                image_col, details_col = st.columns([1, 2])
+                with image_col:
+                    st.image(project["edited_png"], use_container_width=True)
+                with details_col:
+                    st.markdown(f'**{escape(project["title"])}**')
+                    st.caption(project.get("location") or "Ort nicht angegeben")
+                    st.write(project["description"])
+                    st.caption(f'{project["like_count"]} Unterstützungen · {project["comment_count"]} Kommentare')
+                    st.markdown(f'<a href="?projekt={project["id"]}" class="map-project-link">Projekt ansehen</a>', unsafe_allow_html=True)
+        if unmapped:
+            st.caption(f'{len(unmapped)} Projekt(e) konnten wegen ungenauer oder fehlender Ortsangaben nicht auf der Karte markiert werden.')
     st.stop()
 
 if selected_page == "Start":
@@ -507,7 +536,7 @@ if slide == 3:
         st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
     with st.container(border=True, key="upload_panel"):
         render_editor_step("03", "Ort und Details", "Gib die genaue Adresse oder einen möglichst präzisen Ort an, damit dein Projekt auf der Stadtkarte erscheint.")
-        location_input = st.text_input("Adresse oder genauer Ort", placeholder="Straße, Hausnummer, Stadt oder genauer Platz", max_chars=120, key="wizard_location_input")
+        location_input = st.text_input("Genauer Ort (Straße, Hausnummer und Stadt)", placeholder="Zum Beispiel: Musterstraße 1, Lübeck", help="Eine möglichst genaue Adresse hilft dabei, dein Projekt auf der Stadtkarte zu markieren.", max_chars=120, key="wizard_location_input")
         date_input = st.date_input("Datum", key="wizard_date_input")
         st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
         back_col, next_col = st.columns(2)
