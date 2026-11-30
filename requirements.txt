@@ -4,3 +4,4 @@ tensorflow>=2.15,<2.16
 numpy>=1.26,<2
 Pillow>=10.0
 opencv-python-headless>=4.9,<4.12
+rich>=10.14.0,<14
