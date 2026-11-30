@@ -472,17 +472,18 @@ for number,(x,y,width,height) in enumerate(boxes,start=1):
     except Exception as exc: failures.append(f"Bereich {number}: {exc}")
 annotated=annotate_regions(composite,results)
 counts=Counter(item["label"] for item in results)
-with st.container(border=True,key="results_panel"):
-    annotated_col,count_col=st.columns([1.5,1])
-    annotated_col.image(annotated,caption="KI-erkannt",use_container_width=True)
-    with count_col:
-        st.markdown("#### Anzahl je Kategorie")
-        for name in EXPECTED_CLASSES: st.metric(name,counts.get(name,0))
-        for item in results:
-            st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
-            st.caption(f'{item["position"]} · {item["size"]}')
-    if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
-    st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
-
+if slide == 4:\n    with st.container(border=True,key="results_panel"):
+        annotated_col,count_col=st.columns([1.5,1])
+        annotated_col.image(annotated,caption="KI-erkannt",use_container_width=True)
+        with count_col:
+            st.markdown("#### Anzahl je Kategorie")
+            for name in EXPECTED_CLASSES: st.metric(name,counts.get(name,0))
+            for item in results:
+                st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
+                st.caption(f'{item["position"]} · {item["size"]}')
+        if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
+        st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
+    
+    
 # Slide 5: description and publishing\nif slide == 4:\n    st.markdown("### Analyse abgeschlossen")\n    st.caption("Die Ergebnisse sind bereit. Auf der nächsten Seite kannst du den Vorschlag beschreiben und einreichen.")\n    if st.button("Weiter zur Projektbeschreibung", use_container_width=True): move_slide(5)\n    st.stop()\n\nif slide == 5:\n    with st.container(border=True,key="proposal_panel"):\n        render_editor_step("05","Projektbeschreibung und Einreichung","Überprüfe den Vorschlag, gib ihm einen Titel und teile ihn.")\n        if results:\n            try: suggested_title,suggested_description=describe_project(dict(counts))\n            except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."\n            detail=", ".join(f"{count} × {label}" for label,count in counts.items())\n            location_name = st.session_state.get("wizard_location", "").strip()\n            project_date = st.session_state.get("wizard_date") or datetime.now().date()\n            generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"\n            st.markdown("**Beschreibung**"); st.write(generated_description)\n            count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]\n            with st.form(f"submit_project_{count_signature}"):\n                project_title=st.text_input("Projekttitel",value=suggested_title,key=f"new_editor_title_{count_signature}")\n                submitted=st.form_submit_button("Projekt einreichen")\n            if submitted:\n                try:\n                    if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")\n                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name)\n                except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")\n                except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")\n                else:\n                    st.success("Dein Vorschlag wurde gespeichert!")\n                    st.session_state["open_projects_after_submit"]=True\n                    st.rerun()\n    if st.button("Zurück zur Analyse",use_container_width=True): move_slide(4)\nback_col,_=st.columns([1,2])
 if back_col.button("Zurück zum Zeichnen",use_container_width=True): move_slide(3)
