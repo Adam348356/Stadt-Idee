@@ -543,17 +543,21 @@ if selected_page == "Stadtkarte":
                 else:
                     unmapped.append(project)
 
-        if mapped:
-            # Keep the view anchored around the account city while using the API-key-free native map.
-            map_data = pd.DataFrame(mapped)
-            if city_coordinates:
-                map_data = pd.concat([map_data, pd.DataFrame([{
-                    "latitude": city_coordinates[0], "longitude": city_coordinates[1],
-                    "Projekt": "", "Ort": city_name, "Kategorie": "", "color": "#64748b",
-                }])], ignore_index=True)
+        # Always include the home city as a map anchor so the map starts there, even without project pins.
+        map_data = pd.DataFrame(mapped)
+        if city_coordinates:
+            city_anchor = pd.DataFrame([{
+                "latitude": city_coordinates[0], "longitude": city_coordinates[1],
+                "Projekt": "", "Ort": city_name, "Kategorie": "", "color": "#64748b",
+            }])
+            map_data = pd.concat([map_data, city_anchor], ignore_index=True)
+        if not map_data.empty:
             st.map(map_data, latitude="latitude", longitude="longitude", color="color", size=180, zoom=12, use_container_width=True)
-            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
         else:
+            st.info("Deine Wohnstadt konnte nicht geortet werden. Bitte prüfe sie im Profil.")
+        if mapped:
+            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
+        elif projects_for_map:
             st.info("Es konnten keine Projektorte geortet werden. Bitte gib im Projekt eine Straße, einen Platz oder eine Hausnummer an.")
 
         st.markdown("#### Eingereichte Ideen")
