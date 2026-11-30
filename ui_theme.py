@@ -684,6 +684,13 @@ def apply_app_theme() -> None:
         [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div { width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
         .st-key-project_location_search { width:100% !important; max-width:100% !important; overflow:visible !important; }
         
+        /* Post frame with overlapping circular author avatar */ 
+        .project-post-frame { position:relative; display:flex; align-items:center; min-height:58px; padding:9px 14px 9px 62px; margin:0 0 -1px; border:2px solid #d5e5d9; border-top:3px solid #16804d; border-radius:20px 20px 0 0; background:linear-gradient(120deg,#f7fbf8,#eaf5ec); color:#234a33; font-size:.84rem; font-weight:780; }
+        .project-post-avatar { position:absolute; left:-9px; top:-11px; width:58px; height:58px; object-fit:cover; border-radius:50%; border:5px solid #fff; outline:3px solid #16804d; box-shadow:0 5px 16px rgba(7,83,51,.18); background:#e3f1e6; }
+        .project-post-avatar-fallback { display:grid; place-items:center; color:#fff; font-size:1.15rem; font-weight:850; background:linear-gradient(145deg,#0d7547,#063e2b); }
+        .project-post-author { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .city-project-card .project-card-visual { border-radius:0 0 20px 20px; overflow:hidden; }
+        .city-project-card { display:block; margin-bottom:1.2rem; }
         /* Profile page: polished cards and identity panel */
         .st-key-profile_hero_card { padding:1.15rem 1.25rem !important; border:1px solid #dceade !important; border-radius:24px !important; background:linear-gradient(135deg,#fff 0%,#f2f8f3 100%) !important; box-shadow:0 12px 30px rgba(7,83,51,.07) !important; margin-bottom:1.15rem; }
         .profile-kicker,.profile-card-label { color:#16804d; font-size:.68rem; font-weight:850; letter-spacing:.15em; margin-bottom:.45rem; }
