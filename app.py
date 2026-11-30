@@ -61,7 +61,7 @@ def photo_canvas(
         fill_color=fill_color,
         stroke_width=stroke_width,
         stroke_color=stroke_color,
-        background_color=None,
+        background_color="#eee",
         background_image=background_image,
         update_streamlit=update_streamlit,
         height=height,
