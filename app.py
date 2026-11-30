@@ -474,7 +474,10 @@ if selected_page == "Stadtkarte":
                     st.caption(project.get("location") or "Ort nicht angegeben")
                     st.write(project["description"])
                     st.caption(f'{project["like_count"]} Unterstützungen · {project["comment_count"]} Kommentare')
-                    st.markdown(f'<a href="?projekt={project["id"]}" class="map-project-link">Projekt ansehen</a>', unsafe_allow_html=True)
+                    if details_col.button("Projekt ansehen", key="map_open_" + project["id"], use_container_width=True):
+                        st.query_params["projekt"] = project["id"]
+                        st.session_state["main_navigation"] = "Start"
+                        st.rerun()
         if unmapped:
             st.caption(f'{len(unmapped)} Projekt(e) konnten wegen ungenauer oder fehlender Ortsangaben nicht auf der Karte markiert werden.')
     st.stop()
