@@ -33,6 +33,8 @@ from project_store import (
     add_comment,
     describe_project,
     delete_project,
+    save_ai_feedback,
+    get_ai_feedback_summary,
     load_comments,
     load_featured_project_image,
     load_projects,
@@ -823,6 +825,29 @@ if st.session_state.get("project_creation_dialog_open"):
                         st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
                         st.caption(f'{item["position"]} · {item["size"]}')
                 if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
+            st.caption("Die Rückmeldungen helfen, Fehlklassifikationen zu erkennen und zukünftige Modellversionen gezielt zu evaluieren. Sie ändern das Modell nicht automatisch.")
+            with st.expander("KI-Bewertung korrigieren oder Fehler melden", expanded=False):
+                feedback_items = results
+                for feedback_item in feedback_items:
+                    with st.container(border=True):
+                        st.write(f"**Bereich {feedback_item['number']}** · KI: {feedback_item['label']} ({feedback_item['confidence']:.0%})")
+                        corrected = st.selectbox("Korrekte Kategorie", EXPECTED_CLASSES, index=EXPECTED_CLASSES.index(feedback_item['label']) if feedback_item['label'] in EXPECTED_CLASSES else 0, key=f"feedback_correct_{feedback_item['number']}")
+                        reason = st.text_area("Was war falsch oder unklar? (optional)", key=f"feedback_reason_{feedback_item['number']}")
+                        if st.button("Feedback speichern", key=f"feedback_save_{feedback_item['number']}"):
+                            try:
+                                save_ai_feedback(original_label=feedback_item['label'], corrected_label=corrected, confidence=feedback_item['confidence'], reason=reason, username=st.session_state.get('account_username',''))
+                                st.success("Feedback gespeichert. Danke!")
+                            except Exception as exc:
+                                st.error(f"Feedback konnte nicht gespeichert werden: {exc}")
+            with st.expander("Evaluation – bisherige Feedbacks", expanded=False):
+                if st.session_state.get("account_username"):
+                    feedback_summary = get_ai_feedback_summary()
+                    if feedback_summary:
+                        st.caption(f"{len(feedback_summary)} gespeicherte Korrekturen")
+                        for old_label, new_label, confidence, reason_text, created_at in feedback_summary[:30]:
+                            st.write(f"{old_label} → {new_label} · {confidence:.0%} · {created_at}")
+                            if reason_text: st.caption(reason_text)
+                    else: st.caption("Noch keine Korrekturen gesammelt.")
                 st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
             if st.button("Weiter zur Projektbeschreibung", use_container_width=True): move_slide(5)
             st.stop()
