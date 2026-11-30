@@ -401,8 +401,8 @@ def cached_model(model_path: str, model_mtime_ns: int):
 if slide == 1:
     with st.container(border=True, key="upload_panel"):
         render_editor_step("01", "Foto hochladen", "Wähle ein Bild deines Ortes aus oder nimm direkt ein Foto auf.")
-        image_source = st.radio("Bildquelle", ["Datei hochladen", "Foto aufnehmen"], horizontal=True, key="new_editor_source")
-        uploaded = st.file_uploader("Foto auswählen", type=["png","jpg","jpeg","webp"], key="new_editor_upload") if image_source=="Datei hochladen" else st.camera_input("Foto aufnehmen", key="new_editor_camera")
+        image_source = st.radio("Bildquelle", ["Datei hochladen", "Foto aufnehmen"], horizontal=True, key=f"new_editor_source_{st.session_state.get('wizard_reset_n',0)}")
+        uploaded = st.file_uploader("Foto auswählen", type=["png","jpg","jpeg","webp"], key=f"new_editor_upload_{st.session_state.get('wizard_reset_n',0)}") if image_source=="Datei hochladen" else st.camera_input("Foto aufnehmen", key=f"new_editor_camera_{st.session_state.get('wizard_reset_n',0)}")
         if uploaded:
             st.image(uploaded, caption="Ausgewähltes Foto", use_container_width=True)
     if uploaded is not None:
@@ -567,8 +567,12 @@ if slide == 5:
                 except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
                 except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
                 else:
-                    st.success("Dein Vorschlag wurde gespeichert!")
-                    st.session_state["open_projects_after_submit"]=True
+                    st.success("Dein Vorschlag wurde gespeichert! Du kannst direkt ein weiteres Projekt erstellen.")
+                    # Reset wizard data and bump uploader widget keys for a fresh project.
+                    st.session_state["wizard_reset_n"] = st.session_state.get("wizard_reset_n", 0) + 1
+                    for state_key in ("wizard_upload_bytes", "wizard_upload_name", "wizard_canvas_rgba", "wizard_composite", "wizard_boxes", "wizard_location", "wizard_date"):
+                        st.session_state.pop(state_key, None)
+                    st.session_state["editor_slide"] = 1
                     st.rerun()
     if st.button("Zurück zur Analyse",use_container_width=True): move_slide(4)
 back_col,_=st.columns([1,2])
