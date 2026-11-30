@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from base64 import b64encode
 import streamlit as st
 from html import escape
 
@@ -224,11 +225,18 @@ def apply_app_theme() -> None:
             box-shadow: 0 5px 18px rgba(18,52,30,.055);
         }
         .brand-header-mark {
-            display: grid; place-items: center; flex: 0 0 54px; width: 54px; height: 54px;
-            border-radius: 16px; color: #fff;
+            display: block; overflow: hidden; flex: 0 0 58px; width: 58px; height: 58px;
+            border-radius: 17px; color: #fff;
             background: linear-gradient(145deg,#0d7547,#063e2b);
             box-shadow: 0 5px 12px rgba(7,83,51,.18);
-            font-size: 1.7rem;
+        }
+        .brand-header-mark img {
+            display: block; width: 100%; height: 100%;
+            object-fit: cover; border: 0; border-radius: inherit;
+        }
+        .brand-header-mark-fallback {
+            display: grid; place-items: center; width: 100%; height: 100%;
+            color: #fff; font-size: 1rem; font-weight: 850; letter-spacing: -.04em;
         }
         .brand-header-copy { min-width: 0; }
         .brand-header-title {
@@ -317,7 +325,7 @@ def apply_app_theme() -> None:
         @media (max-width: 700px) {
             .block-container { padding: .65rem .8rem 2rem; }
             .brand-header { gap: .72rem; padding: .72rem .8rem; border-radius: 17px; }
-            .brand-header-mark { width: 47px; height: 47px; flex-basis: 47px; border-radius: 14px; font-size: 1.48rem; }
+            .brand-header-mark { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
             .brand-header-title { font-size: 1.28rem; }
             .brand-header-subtitle { font-size: .79rem; }
             .page-hero { padding: .9rem; gap: .75rem; border-radius: 17px; }
@@ -331,12 +339,21 @@ def apply_app_theme() -> None:
     )
 
 
-def render_brand_header() -> None:
-    """Render the app identity before each page's main heading and content."""
+def render_brand_header(project_image: bytes | None = None) -> None:
+    """Render the app identity with a real project preview in its rounded mark."""
+    if project_image:
+        image_data = b64encode(project_image).decode("ascii")
+        mark = (
+            f'<img src="data:image/png;base64,{image_data}" '
+            'alt="Vorschaubild eines Stadtprojekts">'
+        )
+    else:
+        mark = '<span class="brand-header-mark-fallback">MS</span>'
+
     st.html(
-        """
+        f"""
         <header class="brand-header">
-          <div class="brand-header-mark" aria-hidden="true">🏙️</div>
+          <div class="brand-header-mark">{mark}</div>
           <div class="brand-header-copy">
             <div class="brand-header-title">Meine Stadt. Meine Idee.</div>
             <div class="brand-header-subtitle">Gemeinsam gestalten. Lebenswerte Orte schaffen.</div>
@@ -346,11 +363,10 @@ def render_brand_header() -> None:
     )
 
 
-def render_page_header(eyebrow: str, title: str, description: str, icon: str) -> None:
+def render_page_header(eyebrow: str, title: str, description: str) -> None:
     st.html(
         f"""
         <section class="page-hero">
-          <div class="page-hero-icon" aria-hidden="true">{escape(icon)}</div>
           <div>
             <div class="page-hero-eyebrow">{escape(eyebrow)}</div>
             <h1>{escape(title)}</h1>
