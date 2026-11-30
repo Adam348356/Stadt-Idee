@@ -336,6 +336,7 @@ def move_slide(target):
 st.html("""
 <style>
 .editor-slide { animation: slideIn .32s ease both; }
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] { animation: slideIn .32s ease both; }
 @keyframes slideIn { from {opacity:0; transform:translateX(32px)} to {opacity:1; transform:translateX(0)} }
 .wizard-dots { display:flex; justify-content:center; gap:12px; margin:1.2rem 0 .4rem; }
 .wizard-dot { width:12px;height:12px;border-radius:50%;background:#d6e3da;box-shadow:0 0 0 3px #edf4ef; }
