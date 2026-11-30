@@ -175,8 +175,13 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                 image_data = b64encode(project["edited_png"]).decode("ascii")
                 project_url = f"?projekt={project['id']}&voter={voter_id}"
                 location_label = project["location"] or "Ort nicht angegeben"
+                author_name = project.get("author", "") or "Stadtidee"
+                author_photo = get_profile_photo(author_name) if project.get("author") else None
+                author_data = b64encode(author_photo).decode("ascii") if author_photo else ""
+                avatar_markup = ('<img class="project-post-avatar" src="data:image/jpeg;base64,' + author_data + '" alt="">' if author_data else '<div class="project-post-avatar project-post-avatar-fallback">' + escape(author_name[:1].upper()) + '</div>')
                 card_html = f"""
                     <a class="city-project-card" href="{project_url}" aria-label="Projekt {escape(project['title'])} öffnen">
+                      <div class="project-post-frame">{avatar_markup}<span class="project-post-author">{escape(author_name)}</span></div>
                       <div class="project-card-visual">
                         <img src="data:image/png;base64,{image_data}" alt="Entwurf: {escape(project['title'])}">
                         <div class="project-card-overlay">
@@ -717,7 +722,7 @@ if slide == 5:
             if submitted:
                 try:
                     if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")
-                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name,city=st.session_state.get("account_city", ""))
+                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name,city=st.session_state.get("account_city", ""),author=st.session_state.get("account_username", ""))
                 except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
                 except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
                 else:
