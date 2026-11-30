@@ -554,28 +554,23 @@ if selected_page == "Stadtkarte":
                     unmapped.append(project)
 
         if mapped:
-            import pydeck as pdk
-            color_rgb = {
-                "#23834b": [35, 131, 75],
-                "#2878c7": [40, 120, 199],
-                "#e39a24": [227, 154, 36],
-                "#8855bb": [136, 85, 187],
-                "#64748b": [100, 116, 139],
-            }
+            import folium
+            from streamlit_folium import st_folium
             map_frame = pd.DataFrame(mapped)
-            map_frame["marker_color"] = map_frame["color"].map(color_rgb)
             view_center = city_coordinates or (map_frame["latitude"].mean(), map_frame["longitude"].mean())
-            deck = pdk.Deck(
-                layers=[pdk.Layer(
-                    "ScatterplotLayer", data=map_frame, get_position="[longitude, latitude]",
-                    get_fill_color="marker_color", get_radius=90, radius_min_pixels=7,
-                    radius_max_pixels=16, pickable=True, auto_highlight=True,
-                )],
-                initial_view_state=pdk.ViewState(latitude=view_center[0], longitude=view_center[1], zoom=11, pitch=0),
-                tooltip={"text": "{Projekt}\\n{Ort}\\n{Kategorie}"},
-            )
-            st.pydeck_chart(deck, use_container_width=True)
-            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
+            project_map = folium.Map(location=view_center, zoom_start=11, control_scale=True)
+            for marker in mapped:
+                folium.CircleMarker(
+                    location=[marker["latitude"], marker["longitude"]],
+                    radius=9, color=marker["color"], fill=True, fill_color=marker["color"],
+                    fill_opacity=0.9, weight=3,
+                    tooltip=f'{marker["Projekt"]} · {marker["Kategorie"]}',
+                    popup=f'<b>{escape(marker["Projekt"])}</b><br>{escape(marker["Ort"])}<br>{escape(marker["Kategorie"])}',
+                ).add_to(project_map)
+            if len(mapped) > 1:
+                project_map.fit_bounds([[m["latitude"], m["longitude"]] for m in mapped], padding=(30,30))
+            st_folium(project_map, use_container_width=True, height=520, key="city_project_folium_map")
+            st.caption(f"{len(mapped)} Projekte auf der Karte · {len(projects_for_map)} Projekte in deiner Stadt")
         else:
             st.info("Noch konnten keine Projektorte auf der Karte dargestellt werden. Prüfe, ob die Ortsangaben möglichst genau sind.")
 
