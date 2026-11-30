@@ -774,15 +774,3 @@ def render_editor_step(number: str, title: str, description: str) -> None:
         """
     )
 
-
-        /* Clickable MS avatar circle for profile photo selection */
-        .st-key-profile_avatar_trigger button {
-            width:180px !important; height:180px !important; min-height:180px !important;
-            border-radius:50% !important; margin:0 auto !important;
-            font-size:3.2rem !important; font-weight:850 !important;
-            color:#075333 !important; border:3px solid #d5e8da !important;
-            background:radial-gradient(circle at 30% 25%,#f7fff8,#c5dfcc 75%,#a9d0b5) !important;
-            box-shadow:0 10px 28px rgba(7,83,51,.14),inset 0 2px 0 rgba(255,255,255,.8) !important;
-        }
-        .st-key-profile_avatar_trigger button:hover { transform:scale(1.04) !important; }
-        .st-key-profile_avatar_trigger button p { color:#075333 !important; }
