@@ -164,15 +164,7 @@ def apply_app_theme() -> None:
         .st-key-image_source [role="radiogroup"] input[type="radio"] { accent-color:var(--city-green); }
         .st-key-drawing_panel [data-testid="stCustomComponentV1"] { overflow:hidden !important; border:1px solid #e4ebe6; border-radius:14px; box-shadow:0 3px 12px rgba(20,55,33,.05); }\n        
         .st-key-comparison_panel [data-testid="stImage"] img { border:1px solid #e7ece8; }
-        .editor-result-caption { margin:.15rem 0 .8rem; color:var(--city-muted); font-size:.9rem; }
-        [class*="st-key-project_card_"] { position:relative !important; }
-        [class*="st-key-project_card_"] > div[data-testid="stVerticalBlock"] > div:last-child { position:absolute !important; inset:0 !important; z-index:10 !important; }
-        [class*="st-key-project_card_"] button[kind="secondary"] {
-            opacity:0 !important; position:absolute !important; inset:0 !important;
-            width:100% !important; height:100% !important; min-height:100% !important;
-            cursor:pointer !important; border:0 !important; background:transparent !important;
-        }
-        .city-project-card {
+        .editor-result-caption { margin:.15rem 0 .8rem; color:var(--city-muted); font-size:.9rem; }        .city-project-card {
             display: block; height: 100%; overflow:hidden; margin: 0 0 8px;
             border: 1px solid #e0e9e2; border-radius: 18px; color: inherit;
             background: white; text-decoration: none !important;
