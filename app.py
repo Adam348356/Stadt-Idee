@@ -482,29 +482,23 @@ if selected_page == "Stadtkarte":
         st.info("Noch keine Projekte vorhanden.")
     else:
         from geopy.geocoders import Nominatim
-        from geopy.exc import GeocoderUnavailable, GeocoderTimedOut
 
         @st.cache_data(show_spinner=False)
         def geocode_city_location(address):
             try:
-                geolocator = Nominatim(user_agent="meine_stadt_meine_idee")
-                point = geolocator.geocode(address, timeout=8)
+                geolocator = Nominatim(user_agent="meine_stadt_meine_idee_app")
+                point = geolocator.geocode(address, timeout=12, country_codes="de", exactly_one=True)
                 return (point.latitude, point.longitude) if point else None
             except Exception:
                 return None
 
         city_name = str(st.session_state.get("account_city", "")).strip()
-        st.markdown("#### Deine Stadt")
-        city_coordinates = geocode_city_location(city_name) if city_name else None
-        if city_coordinates:
-            st.map(pd.DataFrame([{"latitude": city_coordinates[0], "longitude": city_coordinates[1]}]), latitude="latitude", longitude="longitude", zoom=11, use_container_width=True)
-        elif city_name:
-            st.caption("Deine Stadt konnte gerade nicht auf der Karte gefunden werden.")
+        city_query = f"{city_name}, Deutschland" if city_name else ""
+        city_coordinates = geocode_city_location(city_query) if city_query else None
 
         st.markdown("#### Projekte auf der Karte")
         st.caption("Die Markierungsfarbe zeigt, welche Art von Veränderung vorgeschlagen wird.")
 
-        # Assign a project category and a consistent marker color from its detected objects.
         map_categories = {
             "Grün & Natur": {"color": "#23834b", "objects": {"Bäume", "Beete"}},
             "Mobilität": {"color": "#2878c7", "objects": {"Fahrradständer"}},
@@ -522,33 +516,29 @@ if selected_page == "Stadtkarte":
             return "Andere Idee", "#64748b"
 
         legend_items = [
-            ("#23834b", "Grün & Natur"),
-            ("#2878c7", "Mobilität"),
-            ("#e39a24", "Aufenthalt"),
-            ("#8855bb", "Gemischte Idee"),
+            ("#23834b", "Grün & Natur"), ("#2878c7", "Mobilität"),
+            ("#e39a24", "Aufenthalt"), ("#8855bb", "Gemischte Idee"),
             ("#64748b", "Andere Idee"),
         ]
         st.html('<div class="city-map-legend">'+''.join(f'<span class="city-map-legend-item"><i style="background:{color}"></i>{label}</span>' for color,label in legend_items)+'</div>')
-        with st.spinner("Projektorte werden auf der Karte gesucht …"):
-            mapped = []
-            unmapped = []
+
+        mapped, unmapped = [], []
+        city_suffix = f"{city_name}, Deutschland" if city_name else "Deutschland"
+        with st.spinner("Projektorte werden präzise gesucht …"):
             for project in projects_for_map:
                 address = str(project.get("location", "")).strip()
                 category, marker_color = categorize_project(project)
                 if not address:
                     unmapped.append(project)
                     continue
-                city_suffix = str(st.session_state.get("account_city", "")).strip()
-                geocode_query = address if city_suffix.casefold() in address.casefold() else f"{address}, {city_suffix}"
+                # Always include the account city and country to reduce ambiguous matches.
+                geocode_query = f"{address}, {city_suffix}" if city_name.casefold() not in address.casefold() else f"{address}, Deutschland"
                 coordinates = geocode_city_location(geocode_query)
                 if coordinates:
                     mapped.append({
-                        "latitude": coordinates[0],
-                        "longitude": coordinates[1],
-                        "Projekt": project["title"],
-                        "Ort": address,
-                        "Kategorie": category,
-                        "color": marker_color,
+                        "latitude": coordinates[0], "longitude": coordinates[1],
+                        "Projekt": project["title"], "Ort": address,
+                        "Kategorie": category, "color": marker_color,
                     })
                 else:
                     unmapped.append(project)
@@ -556,27 +546,27 @@ if selected_page == "Stadtkarte":
         if mapped:
             import folium
             from streamlit_folium import st_folium
-            map_frame = pd.DataFrame(mapped)
-            view_center = city_coordinates or (map_frame["latitude"].mean(), map_frame["longitude"].mean())
-            project_map = folium.Map(location=view_center, zoom_start=11, control_scale=True)
+            project_map = folium.Map(location=city_coordinates or (mapped[0]["latitude"], mapped[0]["longitude"]), zoom_start=14, control_scale=True)
             for marker in mapped:
                 folium.CircleMarker(
                     location=[marker["latitude"], marker["longitude"]],
-                    radius=9, color=marker["color"], fill=True, fill_color=marker["color"],
-                    fill_opacity=0.9, weight=3,
+                    radius=10, color=marker["color"], fill=True, fill_color=marker["color"],
+                    fill_opacity=0.95, weight=3,
                     tooltip=f'{marker["Projekt"]} · {marker["Kategorie"]}',
                     popup=f'<b>{escape(marker["Projekt"])}</b><br>{escape(marker["Ort"])}<br>{escape(marker["Kategorie"])}',
                 ).add_to(project_map)
             if len(mapped) > 1:
-                project_map.fit_bounds([[m["latitude"], m["longitude"]] for m in mapped], padding=(30,30))
-            st_folium(project_map, use_container_width=True, height=520, key="city_project_folium_map")
-            st.caption(f"{len(mapped)} Projekte auf der Karte · {len(projects_for_map)} Projekte in deiner Stadt")
+                project_map.fit_bounds(
+                    [[m["latitude"], m["longitude"]] for m in mapped],
+                    padding=(35, 35), max_zoom=15,
+                )
+            st_folium(project_map, use_container_width=True, height=540, key="city_project_folium_map")
+            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
         else:
-            st.info("Noch konnten keine Projektorte auf der Karte dargestellt werden. Prüfe, ob die Ortsangaben möglichst genau sind.")
+            st.info("Es konnten keine Projektorte geortet werden. Bitte gib im Projekt eine Straße, einen Platz oder eine Hausnummer an.")
 
         st.markdown("#### Eingereichte Ideen")
         for project in projects_for_map:
-            image_data = b64encode(project["edited_png"]).decode("ascii")
             with st.container(border=True):
                 image_col, details_col = st.columns([1, 2])
                 with image_col:
@@ -591,7 +581,7 @@ if selected_page == "Stadtkarte":
                         st.session_state["main_navigation"] = "Start"
                         st.rerun()
         if unmapped:
-            st.caption(f'{len(unmapped)} Projekt(e) konnten wegen ungenauer oder fehlender Ortsangaben nicht auf der Karte markiert werden.')
+            st.caption(f"{len(unmapped)} Projekt(e) konnten nicht geortet werden; sie bleiben in der Projektliste sichtbar.")
     st.stop()
 
 if selected_page == "Start":
