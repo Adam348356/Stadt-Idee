@@ -56,20 +56,16 @@ def photo_canvas(
     drawing_mode: str,
     key: str,
 ):
-    """Canvas with the uploaded photo as its Fabric background."""
+    """Canvas using the same configuration as the working standalone example."""
     return drawable_canvas.st_canvas(
-        fill_color=fill_color,
+        fill_color="rgba(255, 255, 255, 0.0)",
         stroke_width=stroke_width,
         stroke_color=stroke_color,
-        background_color="#eee",
-        background_image=background_image,
-        update_streamlit=update_streamlit,
+        background_image=background_image.convert("RGBA"),
         height=height,
         width=width,
         drawing_mode=drawing_mode,
-        initial_drawing=None,
-        display_toolbar=True,
-        point_display_radius=3,
+        return_image_data=True,
         key=key,
     )
 
@@ -350,7 +346,7 @@ if st.button("Zeichnung löschen", key="new_editor_reset"):
     st.session_state["new_editor_reset_n"] = st.session_state.get("new_editor_reset_n", 0) + 1
     st.rerun()
 canvas_result = photo_canvas(
-    background_image=canvas_image, fill_color="rgba(0,0,0,0)",
+    background_image=canvas_image, fill_color="rgba(255,255,255,0.0)",
     stroke_width=stroke, stroke_color=color, update_streamlit=True,
     height=canvas_height, width=canvas_width, drawing_mode=tool_map[tool_label],
     key=f"rebuilt_canvas_{sha256(uploaded.getvalue()).hexdigest()[:14]}_{st.session_state.get('new_editor_reset_n',0)}",
