@@ -617,6 +617,13 @@ def apply_app_theme() -> None:
             [data-testid="stSelectbox"] [data-baseweb="select"] > div,
             [data-testid="stMultiSelect"] [data-baseweb="select"] > div { min-height:3.1rem !important; border-radius:15px !important; }
         }
+        
+        /* Prevent decorated fields from overflowing or being clipped */
+        [data-testid="stTextInput"], [data-testid="stNumberInput"], [data-testid="stDateInput"], [data-testid="stTimeInput"], [data-testid="stTextArea"], [data-testid="stSelectbox"], [data-testid="stMultiSelect"] { width:100% !important; min-width:0 !important; }
+        [data-testid="stTextInput"] > div, [data-testid="stNumberInput"] > div, [data-testid="stDateInput"] > div, [data-testid="stTimeInput"] > div, [data-testid="stTextArea"] > div, [data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stMultiSelect"] [data-baseweb="select"] { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
+        [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stDateInput"] input, [data-testid="stTimeInput"] input, [data-testid="stTextArea"] textarea { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div { width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
+        .st-key-project_location_search { width:100% !important; max-width:100% !important; overflow:visible !important; }
         </style>
         """
     )
