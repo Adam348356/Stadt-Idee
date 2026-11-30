@@ -35,7 +35,7 @@ from project_store import (
     save_project,
     toggle_like,
 )
-from ui_theme import apply_app_theme, render_brand_header, render_editor_page_header, render_editor_step, render_page_header
+from ui_theme import apply_app_theme, render_brand_header, render_editor_page_header, render_editor_step, render_page_header, render_projects_section_heading
 
 
 ROOT = Path(__file__).resolve().parent
@@ -269,7 +269,8 @@ def show_start_page(voter_id: str) -> None:
         st.caption(f'{len(visible_projects)} {project_word} für „{location_query}“')
     else:
         visible_projects = projects
-        st.caption("Beliebteste Projekte" if visible_projects else "")
+        if visible_projects:
+            render_projects_section_heading(len(visible_projects))
 
     if visible_projects:
         render_project_cards(visible_projects, voter_id)
