@@ -354,7 +354,8 @@ with st.sidebar:
         format_func=lambda page: {
             "Start": "Start",
             "Eigene Projekte": "Eigene Projekte",
-            "Stadtkarte": "Stadtkarte",\n            "Profil": "Profil",
+            "Stadtkarte": "Stadtkarte",
+            "Profil": "Profil",
         }[page],
     )
 
