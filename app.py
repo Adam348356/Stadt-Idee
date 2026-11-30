@@ -9,7 +9,7 @@ from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import cv2
 import numpy as np
@@ -127,7 +127,7 @@ def render_comparison(project: dict, container_key: str) -> None:
         st.markdown(f'<div class="comparison-card-note">{escape(_project_difference_text(project))}</div>', unsafe_allow_html=True)
 
 
-def render_project_cards(projects: list[dict]) -> None:
+def render_project_cards(projects: list[dict], voter_id: str) -> None:
     for row_start in range(0, len(projects), 2):
         card_columns = st.columns(2)
         for column, project in zip(card_columns, projects[row_start : row_start + 2]):
@@ -135,7 +135,7 @@ def render_project_cards(projects: list[dict]) -> None:
                 description_preview = project["description"].split(".", 1)[0].strip()
                 # Start previews show the unboxed draft; classification outlines stay in analysis.
                 image_data = b64encode(project["edited_png"]).decode("ascii")
-                project_url = f"?projekt={project['id']}"
+                project_url = f"?projekt={project['id']}&voter={voter_id}"
                 location_label = project["location"] or "Ort nicht angegeben"
                 card_html = f"""
                     <a class="city-project-card" href="{project_url}" aria-label="Projekt {escape(project['title'])} öffnen">
@@ -273,13 +273,23 @@ def show_start_page(voter_id: str) -> None:
         st.caption("Beliebteste Projekte" if visible_projects else "")
 
     if visible_projects:
-        render_project_cards(visible_projects)
+        render_project_cards(visible_projects, voter_id)
     elif location_query:
         st.info(f'Für „{location_query}“ wurden keine Projekte gefunden.')
 
 
 if st.session_state.pop("open_projects_after_submit", False):
     st.session_state["main_navigation"] = "Start"
+
+# Project cards open through a normal browser link, which creates a fresh
+# Streamlit session. Carry the anonymous browser identity in that link so the
+# same visitor keeps the same like state when opening and leaving a project.
+query_voter_id = st.query_params.get("voter")
+if query_voter_id:
+    try:
+        st.session_state["project_voter_id"] = UUID(query_voter_id).hex
+    except (ValueError, AttributeError, TypeError):
+        st.query_params.pop("voter", None)
 legacy_navigation = st.session_state.get("main_navigation")
 if legacy_navigation == "Projektübersicht":
     st.session_state["main_navigation"] = "Start"
