@@ -67,7 +67,7 @@ def photo_canvas(
         height=height,
         width=width,
         drawing_mode=drawing_mode,
-        initial_drawing={"version": "5.3.0", "objects": [], "background": "transparent"},
+        initial_drawing=None,
         display_toolbar=True,
         point_display_radius=3,
         key=key,
@@ -374,8 +374,8 @@ except (UnidentifiedImageError, OSError, ValueError) as exc:
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
 original_array = np.asarray(canvas_image)
 with st.container(border=True, key="drawing_panel"):
-    render_editor_step("02", "Deine Idee einzeichnen", "Zeichne direkt auf das Foto. Werkzeugleiste und Rückgängig-Funktion findest du auf der Zeichenfläche.")
-    tool = st.selectbox("Werkzeug", ["Freihand", "Rechteck", "Kreis", "Auswählen und anpassen"], index=0)
+    render_editor_step("02", "Entwurf auf dem Foto", "Nutze die Zeichenfläche, um deine Idee direkt im Bild zu markieren. Du kannst Farbe und Strichbreite jederzeit ändern.")
+    tool = st.selectbox("Zeichenmodus", ["Freihand", "Rechteck", "Kreis", "Auswählen und anpassen"], index=0)
     tool_map = {
         "Freihand": "freedraw",
         "Rechteck": "rect",
@@ -421,7 +421,7 @@ if not boxes:
     st.stop()
 
 with st.container(border=True, key="comparison_panel"):
-    render_editor_step("03", "Vorher und nachher", "Vergleiche den Ort mit deiner eingezeichneten Idee.")
+    render_editor_step("03", "Dein Entwurf im Vergleich", "Das Original und deine eingezeichnete Version werden nebeneinander angezeigt.")
     original_col, edited_col = st.columns(2)
     original_col.image(canvas_image, caption="Vorher · Originalfoto", use_container_width=True)
     edited_col.image(composite, caption="Nachher · Deine Idee", use_container_width=True)
@@ -466,7 +466,7 @@ for number, (x, y, width, height) in enumerate(boxes, start=1):
 annotated = annotate_regions(composite, results)
 counts = Counter(item["label"] for item in results)
 with st.container(border=True, key="results_panel"):
-    render_editor_step("04", "Erkannte Ergänzungen", "Das Modell ordnet jede Zeichnung einzeln einer Kategorie zu.")
+    render_editor_step("04", "KI-Auswertung", "Die markierten Bereiche werden einzeln erkannt und einer Kategorie zugeordnet.")
     annotated_col, count_col = st.columns([1.5, 1])
     annotated_col.image(annotated, caption="Dein Entwurf mit klassifizierten Bereichen", use_container_width=True)
 
@@ -491,7 +491,7 @@ with st.container(border=True, key="results_panel"):
     st.caption("Die KI klassifiziert jeden Bereich einzeln auf weißem Hintergrund. Das Ortsfoto bleibt im Entwurf sichtbar, wird aber nicht als Klassifikationshintergrund verwendet.")
 
 with st.container(border=True, key="proposal_panel"):
-    render_editor_step("05", "Projektvorschlag", "Prüfe den automatisch erstellten Text und teile deine Idee.")
+    render_editor_step("05", "Vorschlag veröffentlichen", "Überprüfe den Vorschlag und teile ihn anschließend mit anderen.")
     try:
         suggested_title, suggested_description = describe_project(dict(counts))
     except ValueError:
