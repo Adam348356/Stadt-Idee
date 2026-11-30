@@ -32,6 +32,7 @@ from project_store import (
     PROJECTS_DB,
     add_comment,
     describe_project,
+    delete_project,
     load_comments,
     load_featured_project_image,
     load_projects,
