@@ -743,6 +743,11 @@ def apply_app_theme() -> None:
         .city-map-legend { display:flex; flex-wrap:wrap; gap:.55rem; margin:.8rem 0 1.1rem; }
         .city-map-legend-item { display:inline-flex; align-items:center; gap:.45rem; padding:.45rem .7rem; border:1px solid #e1e9e3; border-radius:999px; background:#fff; color:#30473a; font-size:.8rem; font-weight:700; box-shadow:0 2px 8px rgba(10,55,30,.04); }
         .city-map-legend-item i { width:12px; height:12px; display:inline-block; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(20,50,30,.12); }
+
+        /* Transparent click target overlays each preview card */
+        [class*="st-key-project_card_"] { position:relative !important; }
+        [class*="st-key-project_card_"] [data-testid="stButton"] { position:absolute !important; inset:0 !important; z-index:30 !important; width:100% !important; height:100% !important; }
+        [class*="st-key-project_card_"] [data-testid="stButton"] button { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; min-height:0 !important; opacity:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; cursor:pointer !important; }
 </style>
         """
     )
