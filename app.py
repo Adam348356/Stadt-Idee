@@ -46,6 +46,7 @@ apply_app_theme()
 
 def photo_canvas(
     *,
+    background_image: Image.Image,
     fill_color: str,
     stroke_width: int,
     stroke_color: str,
@@ -55,18 +56,18 @@ def photo_canvas(
     drawing_mode: str,
     key: str,
 ):
-    """Render a transparent drawing layer; the photo is shown separately."""
+    """Canvas with the uploaded photo as its Fabric background."""
     return drawable_canvas.st_canvas(
         fill_color=fill_color,
         stroke_width=stroke_width,
         stroke_color=stroke_color,
-        background_color="rgba(0, 0, 0, 0)",
-        background_image=None,
+        background_color="",
+        background_image=background_image,
         update_streamlit=update_streamlit,
         height=height,
         width=width,
         drawing_mode=drawing_mode,
-        initial_drawing={"version": "4.4.0", "background": ""},
+        initial_drawing=None,
         display_toolbar=True,
         point_display_radius=3,
         key=key,
@@ -391,8 +392,8 @@ with st.container(border=True, key="drawing_panel"):
         st.session_state["canvas_reset"] = st.session_state.get("canvas_reset", 0) + 1
 
     canvas_key = sha256(uploaded.getvalue()).hexdigest()[:16]
-    st.image(canvas_image, caption="Foto als Zeichenhintergrund", use_container_width=True)
     canvas_result = photo_canvas(
+        background_image=canvas_image,
         fill_color="rgba(0, 0, 0, 0)",
         stroke_width=stroke,
         stroke_color=color,
