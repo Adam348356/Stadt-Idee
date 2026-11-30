@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 import cv2
 import numpy as np
 import streamlit as st
+from streamlit_image_button import image_button
 from PIL import Image, ImageOps, UnidentifiedImageError
 import streamlit_drawable_canvas as drawable_canvas
 
@@ -194,11 +195,9 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                       </div>
                     </div>
                 """
-                with column.container(key="project_card_" + project["id"]):
-                    st.html(card_html)
-                    if st.button("Projekt öffnen", key="open_project_" + project["id"], use_container_width=True):
-                        st.query_params["projekt"] = project["id"]
-                        st.rerun()
+                if image_button(label=project["title"], image_url="data:image/png;base64," + image_data, width=600, height=400, key="open_project_" + project["id"]):
+                    st.query_params["projekt"] = project["id"]
+                    st.rerun()
 
 
 def show_project_details(project: dict, voter_id: str) -> None:
