@@ -388,7 +388,7 @@ except (UnidentifiedImageError, OSError, ValueError) as exc:
 if slide == 2:
     with st.container(border=True, key="upload_panel"):
         render_editor_step("02", "Ort und Details", "Gib dem Entwurf einen Ort und ein Datum.")
-        location_name = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location")
+        location_name = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input")
         project_date = st.date_input("Datum", key="wizard_date", value=st.session_state.get("wizard_date", datetime.now().date()))
         st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
     back_col, next_col = st.columns(2)
