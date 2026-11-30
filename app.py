@@ -26,7 +26,7 @@ from image_processing import (
     prepare_for_canvas,
     white_background_crop,
 )
-from user_auth import login as account_login, register as account_register
+from user_auth import login as account_login, register as account_register, get_profile_photo, save_profile_photo
 
 from project_store import (
     PROJECTS_DB,
@@ -349,14 +349,45 @@ with st.sidebar:
         st.rerun()
     selected_page = st.radio(
         "Menü",
-        ["Start", "Eigene Projekte", "Stadtkarte"],
+        ["Start", "Eigene Projekte", "Stadtkarte", "Profil"],
         key="main_navigation",
         format_func=lambda page: {
             "Start": "Start",
             "Eigene Projekte": "Eigene Projekte",
-            "Stadtkarte": "Stadtkarte",
+            "Stadtkarte": "Stadtkarte",\n            "Profil": "Profil",
         }[page],
     )
+
+if selected_page == "Profil":
+    render_page_header("MEIN BEREICH", "Dein Profil", "Deine Angaben und dein Profilbild.")
+    username = st.session_state.get("account_username", "")
+    photo = get_profile_photo(username)
+    profile_col, details_col = st.columns([1, 2])
+    with profile_col:
+        if photo:
+            st.image(photo, width=220)
+        else:
+            st.html("<div style='width:180px;height:180px;border-radius:50%;background:linear-gradient(145deg,#e4f1e7,#b9d8c2);display:flex;align-items:center;justify-content:center;color:#075333;font-size:3rem;font-weight:800;'>MS</div>")
+    with details_col:
+        st.subheader(username)
+        st.write("Wohnstadt")
+        st.markdown(f"**{escape(st.session_state.get('account_city', ''))}**")
+        st.caption("Deine Stadt bestimmt, welche Projekte du in der Übersicht und auf der Stadtkarte siehst.")
+    st.divider()
+    st.subheader("Profilbild")
+    uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload")
+    if uploaded_profile:
+        try:
+            profile_image = Image.open(uploaded_profile).convert("RGB")
+            profile_image.thumbnail((600,600))
+            buf = BytesIO()
+            profile_image.save(buf,format="JPEG",quality=88)
+            save_profile_photo(username,buf.getvalue())
+            st.success("Profilbild gespeichert.")
+            st.rerun()
+        except Exception:
+            st.error("Das Bild konnte nicht verarbeitet werden.")
+    st.stop()
 
 if selected_page == "Stadtkarte":
     render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
