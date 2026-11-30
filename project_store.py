@@ -398,3 +398,32 @@ def delete_project(project_id: str, author: str, database: Path = PROJECTS_DB) -
         raise
     finally:
         connection.close()
+
+
+# AI evaluation feedback storage (kept separate from public projects)
+AI_FEEDBACK_DB = PROJECTS_DB.with_name("ai_feedback.sqlite3")
+
+def save_ai_feedback(*, original_label: str, corrected_label: str, confidence: float, reason: str, username: str, database: Path = AI_FEEDBACK_DB) -> None:
+    import sqlite3
+    connection = sqlite3.connect(database)
+    try:
+        connection.execute("""CREATE TABLE IF NOT EXISTS ai_feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            original_label TEXT NOT NULL, corrected_label TEXT NOT NULL, confidence REAL NOT NULL,
+            reason TEXT, username TEXT)""")
+        connection.execute("INSERT INTO ai_feedback (original_label, corrected_label, confidence, reason, username) VALUES (?, ?, ?, ?, ?)",
+            (original_label, corrected_label, float(confidence), reason.strip(), username))
+        connection.commit()
+    finally: connection.close()
+
+def get_ai_feedback_summary(database: Path = AI_FEEDBACK_DB):
+    import sqlite3
+    if not database.exists(): return []
+    connection=sqlite3.connect(database)
+    try:
+        connection.execute("""CREATE TABLE IF NOT EXISTS ai_feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            original_label TEXT NOT NULL, corrected_label TEXT NOT NULL, confidence REAL NOT NULL,
+            reason TEXT, username TEXT)""")
+        return connection.execute("SELECT original_label, corrected_label, confidence, reason, created_at FROM ai_feedback ORDER BY id DESC").fetchall()
+    finally: connection.close()
