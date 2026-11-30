@@ -477,10 +477,10 @@ if selected_page == "Profil":
 if selected_page == "Stadtkarte":
     render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
     projects_for_map = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
+    import pandas as pd
     if not projects_for_map:
         st.info("Noch keine Projekte vorhanden.")
     else:
-        import pandas as pd
         from geopy.geocoders import Nominatim
         from geopy.exc import GeocoderUnavailable, GeocoderTimedOut
 
@@ -492,6 +492,14 @@ if selected_page == "Stadtkarte":
                 return (point.latitude, point.longitude) if point else None
             except Exception:
                 return None
+
+        city_name = str(st.session_state.get("account_city", "")).strip()
+        st.markdown("#### Deine Stadt")
+        city_coordinates = geocode_city_location(city_name) if city_name else None
+        if city_coordinates:
+            st.map(pd.DataFrame([{"latitude": city_coordinates[0], "longitude": city_coordinates[1]}]), latitude="latitude", longitude="longitude", zoom=11, use_container_width=True)
+        elif city_name:
+            st.caption("Deine Stadt konnte gerade nicht auf der Karte gefunden werden.")
 
         st.markdown("#### Projekte auf der Karte")
         st.caption("Die Markierungsfarbe zeigt, welche Art von Veränderung vorgeschlagen wird.")
