@@ -251,6 +251,12 @@ def show_project_details(project: dict, voter_id: str) -> None:
       box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
     }
     .st-key-detail_prev button:disabled, .st-key-detail_next button:disabled { opacity:.65 !important; cursor:not-allowed !important; color:#0b7044 !important; }\n    .st-key-detail_prev button p, .st-key-detail_next button p { color:#0b7044 !important; opacity:1 !important; visibility:visible !important; font-weight:900 !important; margin:0 !important; }
+    .st-key-detail_prev button p *, .st-key-detail_next button p * { color:#0b7044 !important; }
+    .st-key-detail_prev button:hover p, .st-key-detail_next button:hover p,
+    .st-key-detail_prev button:hover p *, .st-key-detail_next button:hover p * { color:white !important; }
+    .st-key-detail_prev button:not(:hover), .st-key-detail_next button:not(:hover) { color:#0b7044 !important; }
+    .st-key-detail_prev button:not(:hover) p, .st-key-detail_next button:not(:hover) p { color:#0b7044 !important; }
+    .st-key-detail_prev button:not(:hover) p *, .st-key-detail_next button:not(:hover) p * { color:#0b7044 !important; }
     @media (max-width: 700px) {
       .st-key-detail_prev { left:.45rem !important; } .st-key-detail_next { right:.45rem !important; }
       .st-key-detail_prev, .st-key-detail_next, .st-key-detail_prev button, .st-key-detail_next button { width:46px !important; }
