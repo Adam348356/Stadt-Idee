@@ -34,7 +34,7 @@ from project_store import (
     save_project,
     toggle_like,
 )
-from ui_theme import apply_app_theme, render_editor_step, render_page_header
+from ui_theme import apply_app_theme, render_brand_header, render_editor_step, render_page_header
 
 
 ROOT = Path(__file__).resolve().parent
@@ -43,6 +43,7 @@ LABELS_PATH = ROOT / "model" / "labels.txt"
 
 st.set_page_config(page_title="Meine Stadt, meine Idee", page_icon="🏙️", layout="wide")
 apply_app_theme()
+render_brand_header()
 
 def photo_canvas(
     *,
