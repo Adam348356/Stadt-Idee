@@ -26,6 +26,8 @@ from image_processing import (
     prepare_for_canvas,
     white_background_crop,
 )
+from user_auth import login as account_login, register as account_register
+
 from project_store import (
     PROJECTS_DB,
     add_comment,
@@ -45,7 +47,40 @@ LABELS_PATH = ROOT / "model" / "labels.txt"
 
 st.set_page_config(page_title="Meine Stadt, meine Idee", layout="wide")
 apply_app_theme()
+if not st.session_state.get("account_username"):
+    render_page_header("WILLKOMMEN", "Meine Stadt, meine Idee", "Registriere dich mit deiner Stadt oder melde dich an, um lokale Projekte zu entdecken.")
+    login_col, register_col = st.columns(2)
+    with login_col:
+        with st.container(border=True):
+            st.subheader("Anmelden")
+            with st.form("account_login_form"):
+                login_username=st.text_input("Benutzername")
+                login_password=st.text_input("Passwort",type="password")
+                login_submit=st.form_submit_button("Anmelden",use_container_width=True)
+            if login_submit:
+                result=account_login(login_username,login_password)
+                if result:
+                    st.session_state["account_username"],st.session_state["account_city"]=result
+                    st.rerun()
+                else: st.error("Benutzername oder Passwort ist falsch.")
+    with register_col:
+        with st.container(border=True):
+            st.subheader("Registrieren")
+            with st.form("account_register_form"):
+                reg_username=st.text_input("Benutzername")
+                reg_password=st.text_input("Passwort (mind. 10 Zeichen)",type="password")
+                reg_city=st.text_input("Wohnstadt",placeholder="Zum Beispiel: Lübeck")
+                reg_submit=st.form_submit_button("Konto erstellen",use_container_width=True)
+            if reg_submit:
+                try:
+                    account_register(reg_username,reg_password,reg_city)
+                    st.session_state["account_username"]=reg_username.strip().lower()
+                    st.session_state["account_city"]=reg_city.strip()
+                    st.rerun()
+                except ValueError as exc: st.error(str(exc))
+    st.stop()
 render_brand_header(load_featured_project_image(PROJECTS_DB))
+
 
 def photo_canvas(
     *,
@@ -242,7 +277,7 @@ def show_start_page(voter_id: str) -> None:
         "Projektübersicht",
         "Klicke ein Projektbild an, um seine Reaktionen und den Entwurf zu entdecken.",
     )
-    projects = load_projects(PROJECTS_DB, voter_id)
+    projects = load_projects(PROJECTS_DB, voter_id, city=st.session_state.get("account_city", ""))
     selected_id = st.query_params.get("projekt")
     if selected_id:
         selected = next((item for item in projects if item["id"] == selected_id), None)
@@ -307,6 +342,11 @@ with st.sidebar:
         "<div class='sidebar-brand'><div class='sidebar-brand-icon'>MS</div>"
         "<div>Meine Stadt,<br>meine Idee<small>GEMEINSAM GESTALTEN</small></div></div>"
     )
+    st.caption(f"Angemeldet: {st.session_state.get('account_username', '')} · {st.session_state.get('account_city', '')}")
+    if st.button("Abmelden", use_container_width=True):
+        st.session_state.pop("account_username", None)
+        st.session_state.pop("account_city", None)
+        st.rerun()
     selected_page = st.radio(
         "Menü",
         ["Start", "Eigene Projekte", "Stadtkarte"],
@@ -320,7 +360,7 @@ with st.sidebar:
 
 if selected_page == "Stadtkarte":
     render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
-    projects_for_map = load_projects(PROJECTS_DB)
+    projects_for_map = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
     if not projects_for_map:
         st.info("Noch keine Projekte vorhanden.")
     else:
@@ -627,7 +667,7 @@ if slide == 5:
             if submitted:
                 try:
                     if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")
-                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name)
+                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name,city=st.session_state.get("account_city", ""))
                 except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
                 except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
                 else:
