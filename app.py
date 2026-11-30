@@ -35,7 +35,7 @@ from project_store import (
     save_project,
     toggle_like,
 )
-from ui_theme import apply_app_theme, render_brand_header, render_editor_step, render_page_header
+from ui_theme import apply_app_theme, render_brand_header, render_editor_page_header, render_editor_step, render_page_header
 
 
 ROOT = Path(__file__).resolve().parent
@@ -322,11 +322,7 @@ if selected_page == "Start":
 if st.query_params.get("projekt"):
     st.query_params.pop("projekt", None)
 
-render_page_header(
-    "EIGENE PROJEKTE",
-    "Neuen Vorschlag gestalten.",
-    "Lade einen Ort hoch, zeichne deine Ergänzungen ein und prüfe den Vorher-Nachher-Effekt.",
-)
+render_editor_page_header()
 
 
 @st.cache_resource(show_spinner="KI-Modell wird geladen …")
