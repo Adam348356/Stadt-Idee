@@ -242,6 +242,22 @@ def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None) -> 
     ]
 
 
+def load_featured_project_image(database: Path = PROJECTS_DB) -> bytes | None:
+    """Return one recent project preview for the shared app header."""
+    if not database.exists():
+        return None
+    connection = _connect(database)
+    try:
+        row = connection.execute(
+            """SELECT edited_png FROM projects
+               ORDER BY created_at DESC, rowid DESC
+               LIMIT 1"""
+        ).fetchone()
+        return row["edited_png"] if row else None
+    finally:
+        connection.close()
+
+
 def load_project(project_id: str, database: Path = PROJECTS_DB) -> dict | None:
     if not database.exists():
         return None
