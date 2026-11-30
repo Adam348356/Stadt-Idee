@@ -748,6 +748,9 @@ def apply_app_theme() -> None:
         [data-testid="stDialog"] > div { border-radius:26px !important; }
         hr { border-color:#e3ebe5 !important; margin:1.5rem 0 !important; }
         @media(max-width:700px){ .block-container {padding-left:.8rem!important;padding-right:.8rem!important;} .project-card-visual{height:220px!important;} .editor-page-hero{padding:1.2rem!important;} }
+        .city-map-legend { display:flex; flex-wrap:wrap; gap:.55rem; margin:.8rem 0 1.1rem; }
+        .city-map-legend-item { display:inline-flex; align-items:center; gap:.45rem; padding:.45rem .7rem; border:1px solid #e1e9e3; border-radius:999px; background:#fff; color:#30473a; font-size:.8rem; font-weight:700; box-shadow:0 2px 8px rgba(10,55,30,.04); }
+        .city-map-legend-item i { width:12px; height:12px; display:inline-block; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(20,50,30,.12); }
 </style>
         """
     )
