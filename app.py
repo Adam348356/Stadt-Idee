@@ -546,15 +546,16 @@ if selected_page == "Stadtkarte":
         if mapped:
             import folium
             from streamlit_folium import st_folium
-            project_map = folium.Map(location=city_coordinates or (mapped[0]["latitude"], mapped[0]["longitude"]), zoom_start=14, control_scale=True)
+            project_map = folium.Map(location=city_coordinates or (mapped[0]["latitude"], mapped[0]["longitude"]), zoom_start=14, control_scale=True, tiles="CartoDB positron")
             for marker in mapped:
                 folium.CircleMarker(
                     location=[marker["latitude"], marker["longitude"]],
-                    radius=10, color=marker["color"], fill=True, fill_color=marker["color"],
-                    fill_opacity=0.95, weight=3,
+                    radius=11, color="#ffffff", fill=True, fill_color=marker["color"],
+                    fill_opacity=0.98, weight=4,
                     tooltip=f'{marker["Projekt"]} · {marker["Kategorie"]}',
                     popup=f'<b>{escape(marker["Projekt"])}</b><br>{escape(marker["Ort"])}<br>{escape(marker["Kategorie"])}',
                 ).add_to(project_map)
+            project_map.get_root().html.add_child(folium.Element("<style>.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 10px 30px rgba(8,78,48,.20);border:1px solid #d5e8dc}.leaflet-popup-content{font-family:sans-serif;color:#183d2d;margin:14px 18px}.leaflet-tooltip{border-radius:12px;border:1px solid #d5e8dc;background:#f8fbf9;color:#164b32;font-weight:700;padding:8px 12px;box-shadow:0 5px 16px rgba(8,78,48,.15)}</style>"))
             if len(mapped) > 1:
                 project_map.fit_bounds(
                     [[m["latitude"], m["longitude"]] for m in mapped],
