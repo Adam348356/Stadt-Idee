@@ -193,7 +193,155 @@ def apply_app_theme() -> None:
             .landing-hero { min-height: 200px; }
             .landing-hero-copy { padding: 1rem; }
         }
+        /* Visual direction: warm, calm city-green, inspired by the supplied layout. */
+        :root {
+            --city-green: #075333;
+            --city-green-dark: #063e2b;
+            --city-green-bright: #14804d;
+            --city-green-soft: #e7f2e9;
+            --city-ink: #17231c;
+            --city-muted: #68756c;
+            --city-line: #e4eae5;
+            --city-paper: #ffffff;
+            --city-page: #f3f6f3;
+        }
+        [data-testid="stAppViewContainer"] {
+            background:
+                radial-gradient(ellipse at 92% 0%, rgba(201,224,207,.34), transparent 34%),
+                #f3f6f3;
+        }
+        [data-testid="stSidebar"] {
+            background: #fff;
+            border-right: 1px solid #e6ece7;
+            box-shadow: 8px 0 28px rgba(13,54,31,.045);
+        }
+        .block-container { max-width: 1160px; padding-top: 1.05rem; padding-bottom: 3rem; }
+        .brand-header {
+            display: flex; align-items: center; gap: .9rem;
+            margin: .15rem 0 1.15rem; padding: .85rem 1rem;
+            border: 1px solid #e5ebe6; border-radius: 20px;
+            background: rgba(255,255,255,.96);
+            box-shadow: 0 5px 18px rgba(18,52,30,.055);
+        }
+        .brand-header-mark {
+            display: grid; place-items: center; flex: 0 0 54px; width: 54px; height: 54px;
+            border-radius: 16px; color: #fff;
+            background: linear-gradient(145deg,#0d7547,#063e2b);
+            box-shadow: 0 5px 12px rgba(7,83,51,.18);
+            font-size: 1.7rem;
+        }
+        .brand-header-copy { min-width: 0; }
+        .brand-header-title {
+            margin: 0; color: #17231c; font-size: clamp(1.22rem,2.4vw,1.72rem);
+            font-weight: 850; letter-spacing: -.045em; line-height: 1.05;
+        }
+        .brand-header-subtitle {
+            margin: .28rem 0 0; color: #647168; font-size: .88rem; font-weight: 520;
+        }
+        .page-hero {
+            position: relative; display: flex; align-items: center; gap: 1rem;
+            overflow: hidden; margin: .2rem 0 1.2rem; padding: 1.15rem 1.3rem;
+            border: 1px solid #e4ebe5; border-radius: 19px;
+            color: var(--city-ink); background: #fff;
+            box-shadow: 0 5px 18px rgba(18,52,30,.05);
+        }
+        .page-hero::after { content: none; }
+        .page-hero-icon {
+            position: relative; z-index: 1; display: grid; place-items: center;
+            width: 54px; height: 54px; flex: 0 0 54px;
+            border: 0; border-radius: 15px; color: #fff;
+            background: linear-gradient(145deg,#0d7547,#063e2b);
+            box-shadow: 0 4px 11px rgba(7,83,51,.16); font-size: 1.55rem;
+        }
+        .page-hero > div:last-child { position: relative; z-index: 1; }
+        .page-hero-eyebrow {
+            margin: 0 0 .22rem; color: #0b7044; font-size: .68rem;
+            font-weight: 850; letter-spacing: .14em;
+        }
+        .page-hero h1 {
+            margin: 0; color: #17231c; line-height: 1.08;
+            font-size: clamp(1.45rem,2.7vw,2.1rem) !important;
+            font-weight: 850 !important; letter-spacing: -.045em;
+        }
+        .page-hero p { margin: .38rem 0 0; color: #66736a; font-size: .94rem; }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid #e5ebe6; border-radius: 20px;
+            background: #fff; box-shadow: 0 5px 20px rgba(18,52,30,.045);
+        }
+        .editor-step-heading { gap: .75rem; margin: 0 0 1rem; }
+        .editor-step-number {
+            width: 40px; height: 40px; flex-basis: 40px; border-radius: 13px;
+            background: #e5f1e7; color: #075333; font-size: .78rem;
+        }
+        .editor-step-heading h2 {
+            margin: 0; color: #17231c; font-size: 1.22rem !important;
+            font-weight: 820 !important; letter-spacing: -.035em;
+        }
+        .editor-step-heading p { color: #69756c; font-size: .88rem; }
+        [data-testid="stImage"] img {
+            border-radius: 15px; border: 1px solid rgba(20,65,38,.06);
+        }
+        .stButton > button, [data-testid="stFormSubmitButton"] > button {
+            min-height: 2.75rem; border-radius: 13px; border: 1px solid #075333;
+            background: linear-gradient(110deg,#075333,#0b7044);
+            box-shadow: 0 4px 10px rgba(7,83,51,.13);
+            font-weight: 760;
+        }
+        .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
+            border-color: #063e2b; background: #063e2b;
+            box-shadow: 0 6px 15px rgba(7,83,51,.17); transform: translateY(-1px);
+        }
+        [data-testid="stMetric"] {
+            border: 1px solid #e1ece3; border-radius: 17px;
+            background: #edf5ee; padding: .8rem .85rem;
+        }
+        .city-project-card {
+            border: 1px solid #e3ebe5; border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(18,52,30,.06);
+        }
+        .project-card-visual { height: 260px; background: #e8f0e9; }
+        .project-card-visual::after {
+            inset: 28% 0 0;
+            background: linear-gradient(180deg,rgba(3,40,25,0),rgba(3,40,25,.82));
+        }
+        .project-card-overlay { right: 1.05rem; bottom: 1rem; left: 1.05rem; }
+        .city-project-card h3 {
+            font-size: clamp(1.1rem,1.4vw,1.28rem);
+            font-weight: 820; letter-spacing: -.025em;
+        }
+        .project-card-copy { padding: 1rem 1.05rem 1.05rem; }
+        .st-key-drawing_panel [data-testid="stCustomComponentV1"] {
+            border: 1px solid #e1eae3; border-radius: 17px;
+            box-shadow: 0 4px 15px rgba(18,52,30,.06);
+        }
+        @media (max-width: 700px) {
+            .block-container { padding: .65rem .8rem 2rem; }
+            .brand-header { gap: .72rem; padding: .72rem .8rem; border-radius: 17px; }
+            .brand-header-mark { width: 47px; height: 47px; flex-basis: 47px; border-radius: 14px; font-size: 1.48rem; }
+            .brand-header-title { font-size: 1.28rem; }
+            .brand-header-subtitle { font-size: .79rem; }
+            .page-hero { padding: .9rem; gap: .75rem; border-radius: 17px; }
+            .page-hero-icon { width: 46px; height: 46px; flex-basis: 46px; border-radius: 13px; font-size: 1.3rem; }
+            .page-hero h1 { font-size: 1.48rem !important; }
+            .page-hero p { font-size: .83rem; }
+            .project-card-visual { height: 220px; }
+        }
         </style>
+        """
+    )
+
+
+def render_brand_header() -> None:
+    """Render the app identity before each page's main heading and content."""
+    st.html(
+        """
+        <header class="brand-header">
+          <div class="brand-header-mark" aria-hidden="true">🏙️</div>
+          <div class="brand-header-copy">
+            <div class="brand-header-title">Meine Stadt. Meine Idee.</div>
+            <div class="brand-header-subtitle">Gemeinsam gestalten. Lebenswerte Orte schaffen.</div>
+          </div>
+        </header>
         """
     )
 
