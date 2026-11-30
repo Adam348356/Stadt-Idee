@@ -397,8 +397,6 @@ if slide == 2:
         if not location_name.strip():
             st.error("Bitte gib einen Ortsnamen ein.")
         else:
-            st.session_state["wizard_location_input"] = location_name.strip()
-            st.session_state["wizard_date_input"] = project_date
             move_slide(3)
     st.stop()
 
