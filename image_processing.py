@@ -11,7 +11,7 @@ CANVAS_MAX_WIDTH = 1000
 
 def prepare_for_canvas(image: Image.Image) -> tuple[Image.Image, int, int]:
     """Convert uploads to RGB and scale large photos to a manageable canvas."""
-    image = image.convert("RGB")
+    image = image.convert("RGBA")
     scale = min(1.0, CANVAS_MAX_WIDTH / image.width)
     width = max(1, round(image.width * scale))
     height = max(1, round(image.height * scale))
