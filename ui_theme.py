@@ -709,6 +709,15 @@ def apply_app_theme() -> None:
         /* Profile avatar placed on the right, with a circular frame */
         .st-key-profile_avatar_panel [data-testid="stImage"] img { width:220px !important; height:220px !important; object-fit:cover !important; border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
         .st-key-profile_avatar_panel button { border-radius:999px !important; }
+
+        /* Transparent click surface covers the whole project card, no visible button */
+        [class*="st-key-project_card_"] { position:relative !important; }
+        [class*="st-key-project_card_"] button {
+            position:absolute !important; inset:0 !important;
+            width:100% !important; height:100% !important; min-height:100% !important;
+            opacity:0 !important; z-index:20 !important; cursor:pointer !important;
+            padding:0 !important; margin:0 !important; border:0 !important;
+        }
 </style>
         """
     )
