@@ -61,7 +61,7 @@ def photo_canvas(
         fill_color="rgba(255, 255, 255, 0.0)",
         stroke_width=stroke_width,
         stroke_color=stroke_color,
-        background_image=background_image.convert("RGBA"),
+        background_image=background_image.convert("RGB"),
         height=height,
         width=width,
         drawing_mode=drawing_mode,
