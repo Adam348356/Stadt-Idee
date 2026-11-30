@@ -68,6 +68,22 @@ def _connect(database: Path) -> sqlite3.Connection:
                FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
            )"""
     )
+    # Older deployed databases may have been created before the composite
+    # primary key was introduced. Remove duplicate rows and enforce uniqueness
+    # explicitly so one browser identity can only like a project once.
+    connection.execute(
+        """DELETE FROM project_likes
+           WHERE rowid NOT IN (
+               SELECT MIN(rowid)
+               FROM project_likes
+               GROUP BY project_id, voter_id
+           )"""
+    )
+    connection.execute(
+        """CREATE UNIQUE INDEX IF NOT EXISTS idx_project_likes_project_voter
+           ON project_likes(project_id, voter_id)"""
+    )
+    connection.commit()
     return connection
 
 
@@ -236,11 +252,14 @@ def load_project(project_id: str, database: Path = PROJECTS_DB) -> dict | None:
 
 
 def toggle_like(project_id: str, voter_id: str, database: Path = PROJECTS_DB) -> bool:
-    """Toggle one like per Streamlit browser session; return the new liked state."""
+    """Toggle one like per persistent browser identity; return the new state."""
     if not voter_id.strip():
-        raise ValueError("Für ein Like fehlt die Sitzungskennung.")
+        raise ValueError("Für ein Like fehlt die Besucherkennung.")
     connection = _connect(database)
     try:
+        # Serialize the read/modify/write sequence. The unique index above is
+        # the final guard against duplicate likes from concurrent requests.
+        connection.execute("BEGIN IMMEDIATE")
         exists = connection.execute(
             "SELECT 1 FROM projects WHERE id = ?", (project_id,)
         ).fetchone()
@@ -258,10 +277,14 @@ def toggle_like(project_id: str, voter_id: str, database: Path = PROJECTS_DB) ->
             new_state = False
         else:
             connection.execute(
-                "INSERT INTO project_likes (project_id, voter_id, created_at) VALUES (?, ?, ?)",
+                """INSERT OR IGNORE INTO project_likes (project_id, voter_id, created_at)
+                   VALUES (?, ?, ?)""",
                 (project_id, voter_id, datetime.now(timezone.utc).isoformat(timespec="seconds")),
             )
-            new_state = True
+            new_state = connection.execute(
+                "SELECT 1 FROM project_likes WHERE project_id = ? AND voter_id = ?",
+                (project_id, voter_id),
+            ).fetchone() is not None
         connection.commit()
         return new_state
     except Exception:
