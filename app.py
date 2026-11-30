@@ -217,6 +217,28 @@ def show_project_details(project: dict, voter_id: str) -> None:
 
     st.image(project["annotated_png"], caption="Projektbild · Entwurf", width=560)
 
+    project_location = str(project.get("location", "")).strip()
+    if project_location:
+        st.subheader("Standort")
+        st.caption(project_location)
+        import pandas as pd
+        from geopy.geocoders import Nominatim
+
+        @st.cache_data(show_spinner=False)
+        def geocode_project_detail(address):
+            try:
+                point = Nominatim(user_agent="meine_stadt_meine_idee").geocode(address, timeout=8)
+                return (point.latitude, point.longitude) if point else None
+            except Exception:
+                return None
+
+        with st.spinner("Standort wird geladen …"):
+            coordinates = geocode_project_detail(project_location)
+        if coordinates:
+            st.map(pd.DataFrame([{"latitude": coordinates[0], "longitude": coordinates[1]}]), latitude="latitude", longitude="longitude", zoom=14, use_container_width=True)
+        else:
+            st.caption("Der Standort konnte nicht auf der Karte gefunden werden. Eine möglichst genaue Adresse hilft.")
+
     like_column, analysis_column = st.columns([1, 2])
     like_label = "Gefällt mir nicht mehr" if project["liked_by_viewer"] else "Gefällt mir"
     if like_column.button(f'{like_label} · {project["like_count"]}', key=f'detail_like_{project["id"]}'):
