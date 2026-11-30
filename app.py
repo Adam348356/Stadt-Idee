@@ -254,8 +254,7 @@ def show_start_page(voter_id: str) -> None:
         st.info("Es gibt noch keine Projekte. Wechsle zu „Eigene Projekte“, um einen Vorschlag einzureichen.")
         return
 
-    location_query = st.text_input(
-        "Projekte nach Ortsnamen suchen",
+    st.html("""<div class="project-search-intro"><div class="project-search-symbol">⌕</div><div><div class="project-search-title">Finde deine Stadtidee</div><div class="project-search-subtitle">Suche nach einem Ort oder Platz in deiner Stadt.</div></div></div>""")\n    location_query = st.text_input(\n        " ",
         placeholder="Zum Beispiel: Marktplatz oder Stadtpark",
         key="project_location_search",
     ).strip()
