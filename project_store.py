@@ -36,6 +36,7 @@ def _connect(database: Path) -> sqlite3.Connection:
             description TEXT NOT NULL,
             location TEXT NOT NULL DEFAULT '',
             city TEXT NOT NULL DEFAULT '',
+            author TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             counts_json TEXT NOT NULL,
             items_json TEXT NOT NULL,
@@ -52,6 +53,8 @@ def _connect(database: Path) -> sqlite3.Connection:
         connection.execute("ALTER TABLE projects ADD COLUMN location TEXT NOT NULL DEFAULT ''")
     if "city" not in project_columns:
         connection.execute("ALTER TABLE projects ADD COLUMN city TEXT NOT NULL DEFAULT ''")
+    if "author" not in project_columns:
+        connection.execute("ALTER TABLE projects ADD COLUMN author TEXT NOT NULL DEFAULT ''")
     connection.execute(
         """CREATE TABLE IF NOT EXISTS project_comments (
                id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -164,6 +167,7 @@ def save_project(
     database: Path = PROJECTS_DB,
     location: str = "",
     city: str = "",
+    author: str = "",
 ) -> str:
     clean_title = title.strip()
     clean_description = description.strip()
@@ -184,15 +188,16 @@ def save_project(
     try:
         connection.execute(
             """INSERT INTO projects
-               (id, title, description, location, city, created_at, counts_json, items_json,
+               (id, title, description, location, city, author, created_at, counts_json, items_json,
                 original_png, edited_png, annotated_png)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 project_id,
                 clean_title,
                 clean_description,
                 clean_location,
                 clean_city,
+                author.strip()[:40],
                 datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 json.dumps(counts, ensure_ascii=False),
                 json.dumps(serializable_items, ensure_ascii=False),
@@ -216,7 +221,7 @@ def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None, cit
     connection = _connect(database)
     try:
         rows = connection.execute(
-            """SELECT id, title, description, location, city, created_at, counts_json, items_json,
+            """SELECT id, title, description, location, city, author, created_at, counts_json, items_json,
                       original_png, edited_png, annotated_png,
                       (SELECT COUNT(*) FROM project_likes l WHERE l.project_id = p.id) AS like_count,
                       (SELECT COUNT(*) FROM project_comments c WHERE c.project_id = p.id) AS comment_count,
@@ -235,6 +240,7 @@ def load_projects(database: Path = PROJECTS_DB, voter_id: str | None = None, cit
         {
             "id": row["id"],
             "city": row["city"],
+            "author": row["author"],
             "title": row["title"],
             "description": row["description"],
             "location": row["location"],
