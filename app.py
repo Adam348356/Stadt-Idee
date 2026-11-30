@@ -203,104 +203,111 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
 
 
 def show_project_details(project: dict, voter_id: str) -> None:
-    if st.button("← Zurück zum Start", key=f"back_to_projects_{project['id']}"):
-        st.query_params.pop("projekt", None)
+    project_id = project["id"]
+    if st.session_state.get("detail_slider_project") != project_id:
+        st.session_state["detail_slider_project"] = project_id
+        st.session_state["detail_slider_step"] = 1
         st.session_state.pop("project_analysis_open_id", None)
+    step = int(st.session_state.get("detail_slider_step", 1))
+    steps = 4
+
+    if st.button("← Zurück zu den Projekten", key=f"detail_back_{project_id}"):
+        st.query_params.pop("projekt", None)
+        st.session_state.pop("detail_slider_project", None)
         st.rerun()
 
     submitted_at = datetime.fromisoformat(project["created_at"]).astimezone()
-    render_page_header(
-        "PROJEKTDETAILS",
-        project["title"],
-        f'{project["location"] or "Ort nicht angegeben"} · Eingereicht am {submitted_at:%d.%m.%Y um %H:%M}',
-    )
+    st.html("""
+    <style>
+    .detail-progress{display:flex;justify-content:center;gap:10px;margin:1.2rem 0}
+    .detail-progress-dot{height:11px;width:11px;border-radius:50%;background:#d7e5dc}
+    .detail-progress-dot.active{background:#087344;box-shadow:0 0 0 4px #dceee4}
+    .detail-hero{padding:1.1rem 1.4rem;border-radius:20px;background:linear-gradient(130deg,#eaf5ee,#f8fbf9);border:1px solid #d5e8dc;margin-bottom:1rem}
+    .detail-kicker{font-size:.75rem;letter-spacing:.13em;color:#327557;font-weight:800}
+    </style>
+    """)
+    st.html(f'<div class="detail-hero"><div class="detail-kicker">PROJEKT · {step} / {steps}</div></div>')
+    st.html('<div class="detail-progress">'+''.join(f'<span class="detail-progress-dot {"active" if i==step else ""}"></span>' for i in range(1,steps+1))+'</div>')
 
-    st.image(project["annotated_png"], caption="Projektbild · Entwurf", width=560)
+    if step == 1:
+        render_page_header("PROJEKT", project["title"], f'{project.get("location") or "Ort nicht angegeben"} · {submitted_at:%d.%m.%Y}')
+        st.image(project["annotated_png"], use_container_width=True)
+        st.markdown(f'<div class="project-description-strip"><strong>{escape(project["description"])}</strong></div>',unsafe_allow_html=True)
+        like_label = "Gefällt mir nicht mehr" if project["liked_by_viewer"] else "Gefällt mir"
+        cols=st.columns([1,1])
+        if cols[0].button(f'{like_label} · {project["like_count"]}',key=f"detail_like_{project_id}",use_container_width=True):
+            toggle_like(project_id,voter_id,PROJECTS_DB); st.rerun()
+        cols[1].button("Weiter: Standort",key=f"detail_next_1_{project_id}",use_container_width=True,on_click=lambda: st.session_state.update(detail_slider_step=2))
+        st.stop()
 
-    project_location = str(project.get("location", "")).strip()
-    if project_location:
-        st.subheader("Standort")
-        st.caption(project_location)
-        import pandas as pd
-        from geopy.geocoders import Nominatim
+    if step == 2:
+        render_page_header("PROJEKT", "Standort", "Entdecke, wo die Idee umgesetzt werden könnte.")
+        project_location=str(project.get("location","")).strip()
+        if project_location:
+            st.html(f'<div class="detail-hero"><strong>{escape(project_location)}</strong></div>')
+            import pandas as pd
+            from geopy.geocoders import Nominatim
+            @st.cache_data(show_spinner=False)
+            def geocode_project_detail(address):
+                try:
+                    point=Nominatim(user_agent="meine_stadt_meine_idee").geocode(address,timeout=8)
+                    return (point.latitude,point.longitude) if point else None
+                except Exception: return None
+            coordinates=geocode_project_detail(project_location)
+            if coordinates:
+                st.map(pd.DataFrame([{"latitude":coordinates[0],"longitude":coordinates[1]}]),latitude="latitude",longitude="longitude",zoom=14,use_container_width=True)
+            else: st.info("Der Standort konnte nicht auf der Karte gefunden werden.")
+        else: st.info("Für dieses Projekt wurde kein Standort angegeben.")
+        if st.button("Weiter: Auswertung",key=f"detail_next_2_{project_id}",use_container_width=True): st.session_state["detail_slider_step"]=3; st.rerun()
+        st.stop()
 
-        @st.cache_data(show_spinner=False)
-        def geocode_project_detail(address):
-            try:
-                point = Nominatim(user_agent="meine_stadt_meine_idee").geocode(address, timeout=8)
-                return (point.latitude, point.longitude) if point else None
-            except Exception:
-                return None
+    if step == 3:
+        render_page_header("PROJEKT", "Die Veränderung", "Vergleiche den Ort vorher und nachher und entdecke die Auswertung.")
+        render_comparison(project,f"detail_comparison_{project_id}")
+        st.html(f'<div class="project-description-strip"><strong>{escape(_project_difference_text(project))}</strong><br>{escape(project["description"])}</div>')
+        metric_columns=st.columns(len(EXPECTED_CLASSES))
+        for column,label in zip(metric_columns,EXPECTED_CLASSES): column.metric(label,project["counts"].get(label,0))
+        if project["items"]:
+            with st.expander("Erkannte Objekte und Positionen"):
+                for item in project["items"]:
+                    st.write(f'{item["number"]}. {item["label"]} · Konfidenz {item["confidence"]:.0%} · {item["position"]} · {item["size"]}')
+        if st.button("Weiter: Kommentare",key=f"detail_next_3_{project_id}",use_container_width=True): st.session_state["detail_slider_step"]=4; st.rerun()
+        st.stop()
 
-        with st.spinner("Standort wird geladen …"):
-            coordinates = geocode_project_detail(project_location)
-        if coordinates:
-            st.map(pd.DataFrame([{"latitude": coordinates[0], "longitude": coordinates[1]}]), latitude="latitude", longitude="longitude", zoom=14, use_container_width=True)
-        else:
-            st.caption("Der Standort konnte nicht auf der Karte gefunden werden. Eine möglichst genaue Adresse hilft.")
+    if step == 4:
+        render_page_header("PROJEKT", "Community", "Teile konstruktives Feedback und diskutiere die Idee.")
+        st.subheader(f'Kommentare ({project["comment_count"]})')
+        comments=load_comments(project_id,PROJECTS_DB)
+        if comments:
+            for comment in comments:
+                comment_date=datetime.fromisoformat(comment["created_at"]).astimezone()
+                st.markdown(f'**{escape(comment["author"])}** · {comment_date:%d.%m.%Y %H:%M}')
+                st.write(comment["body"])
+        else: st.caption("Noch keine Kommentare. Teile einen freundlichen und konstruktiven Gedanken.")
+        error=st.session_state.pop("project_comment_error",None)
+        if error: st.error(error)
+        success_for=st.session_state.pop("project_comment_success",None)
+        if success_for==project_id: st.success("Dein Kommentar wurde hinzugefügt.")
+        author_key=f"comment_author_{project_id}"; body_key=f"comment_body_{project_id}"
+        st.text_input("Name (optional)",key=author_key,max_chars=80)
+        st.text_area("Kommentar",key=body_key,max_chars=2000,height=120)
+        st.button("Kommentar hinzufügen",key=f"add_comment_{project_id}",on_click=_submit_comment,args=(project_id,voter_id,author_key,body_key))
+        if st.button("Projektübersicht erneut ansehen",key=f"detail_restart_{project_id}",use_container_width=True): st.session_state["detail_slider_step"]=1; st.rerun()
 
-    like_column, analysis_column = st.columns([1, 2])
-    like_label = "Gefällt mir nicht mehr" if project["liked_by_viewer"] else "Gefällt mir"
-    if like_column.button(f'{like_label} · {project["like_count"]}', key=f'detail_like_{project["id"]}'):
-        toggle_like(project["id"], voter_id, PROJECTS_DB)
-        st.rerun()
-
-    analysis_is_open = st.session_state.get("project_analysis_open_id") == project["id"]
-    analysis_column.button(
-        "Analyse schließen" if analysis_is_open else "⌕  Analyse starten",
-        key=f'open_analysis_{project["id"]}',
-        use_container_width=True,
-        on_click=_toggle_project_analysis,
-        args=(project["id"],),
-    )
-
-    if analysis_is_open:
-        st.subheader("Das wurde dem Ort hinzugefügt")
-        render_comparison(project, f"detail_comparison_{project['id']}")
-        st.html(
-            f'<div class="project-description-strip">'
-            f'<span><strong>{escape(_project_difference_text(project))}</strong><br>{escape(project["description"])}</span></div>'
-        )
-        metric_columns = st.columns(len(EXPECTED_CLASSES))
-        for column, label in zip(metric_columns, EXPECTED_CLASSES):
-            column.metric(label, project["counts"].get(label, 0))
-
-    if analysis_is_open and project["items"]:
-        with st.expander("Erkannte Objekte und Positionen", expanded=analysis_is_open):
-            for item in project["items"]:
-                st.write(
-                    f'{item["number"]}. {item["label"]} · Konfidenz '
-                    f'{item["confidence"]:.0%} · {item["position"]} · {item["size"]}'
-                )
-
-    st.subheader(f'Kommentare ({project["comment_count"]})')
-    comments = load_comments(project["id"], PROJECTS_DB)
-    if comments:
-        for comment in comments:
-            comment_date = datetime.fromisoformat(comment["created_at"]).astimezone()
-            st.markdown(f'**{comment["author"]}** · {comment_date:%d.%m.%Y %H:%M}')
-            st.write(comment["body"])
-    else:
-        st.caption("Noch keine Kommentare. Teile einen freundlichen und konstruktiven Gedanken.")
-
-    error = st.session_state.pop("project_comment_error", None)
-    if error:
-        st.error(error)
-    success_for = st.session_state.pop("project_comment_success", None)
-    if success_for == project["id"]:
-        st.success("Dein Kommentar wurde hinzugefügt.")
-
-    author_key = f"comment_author_{project['id']}"
-    body_key = f"comment_body_{project['id']}"
-    st.text_input("Name (optional)", key=author_key, max_chars=80)
-    st.text_area("Kommentar", key=body_key, max_chars=2000, height=90)
-    st.button(
-        "Kommentar hinzufügen",
-        key=f"add_comment_{project['id']}",
-        on_click=_submit_comment,
-        args=(project["id"], voter_id, author_key, body_key),
-    )
-
+    # Fixed, floating slide controls with the same visual language as the editor.
+    st.html("""
+    <style>
+    .st-key-detail_prev,.st-key-detail_next{position:fixed!important;top:50vh!important;transform:translateY(-50%)!important;z-index:9999!important;width:54px!important}
+    .st-key-detail_prev{left:calc(20rem + 1rem)!important}.st-key-detail_next{right:1rem!important}
+    .st-key-detail_prev button,.st-key-detail_next button{width:54px!important;height:54px!important;min-height:54px!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#e4f2e9)!important;color:#087344!important;border:1px solid #cce2d4!important;box-shadow:0 8px 26px rgba(8,78,48,.2)!important;font-size:1.4rem!important}
+    @media(max-width:700px){.st-key-detail_prev{left:.4rem!important}.st-key-detail_next{right:.4rem!important}}
+    </style>
+    """)
+    left,right=st.columns(2)
+    if left.button("←",key="detail_prev",disabled=step<=1):
+        st.session_state["detail_slider_step"]=step-1;st.rerun()
+    if right.button("→",key="detail_next",disabled=step>=steps):
+        st.session_state["detail_slider_step"]=step+1;st.rerun()
 
 def show_start_page(voter_id: str) -> None:
     render_page_header(
