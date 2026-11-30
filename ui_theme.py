@@ -335,6 +335,151 @@ def apply_app_theme() -> None:
             .page-hero p { font-size: .83rem; }
             .project-card-visual { height: 220px; }
         }
+
+        /* Premium styling for the proposal editor only. */
+        .editor-page-hero {
+            position: relative; isolation: isolate; overflow: hidden;
+            margin: .15rem 0 1.35rem; padding: 1.45rem 1.55rem 1.25rem;
+            border: 1px solid rgba(255,255,255,.55); border-radius: 22px;
+            color: #fff;
+            background: linear-gradient(118deg,#052f21 0%,#075333 54%,#16804d 100%);
+            box-shadow: 0 12px 28px rgba(5,70,42,.16);
+        }
+        .editor-page-hero::before {
+            content: ""; position: absolute; z-index: -1;
+            width: 310px; height: 310px; right: -78px; top: -190px;
+            border: 1px solid rgba(255,255,255,.20); border-radius: 50%;
+            box-shadow: 0 0 0 27px rgba(255,255,255,.045),
+                        0 0 0 55px rgba(255,255,255,.035),
+                        0 0 0 84px rgba(255,255,255,.025);
+        }
+        .editor-page-kicker {
+            display: inline-flex; align-items: center; gap: .5rem;
+            margin: 0 0 .58rem; padding: .3rem .66rem;
+            border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+            background: rgba(255,255,255,.10); color: #d7eee0;
+            font-size: .66rem; font-weight: 850; letter-spacing: .15em;
+        }
+        .editor-page-hero h1 {
+            max-width: 760px; margin: 0; color: #fff;
+            font-size: clamp(1.65rem,3.2vw,2.45rem) !important;
+            line-height: 1.04; font-weight: 860 !important;
+            letter-spacing: -.05em;
+        }
+        .editor-page-hero p {
+            max-width: 690px; margin: .52rem 0 1rem;
+            color: rgba(255,255,255,.86); font-size: .96rem;
+        }
+        .editor-page-flow {
+            display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+            color: rgba(255,255,255,.92);
+        }
+        .editor-page-flow span {
+            display: inline-flex; align-items: center;
+            padding: .32rem .62rem; border: 1px solid rgba(255,255,255,.20);
+            border-radius: 999px; background: rgba(255,255,255,.085);
+            font-size: .72rem; font-weight: 700;
+        }
+        .editor-page-flow i {
+            width: 15px; height: 1px; background: rgba(255,255,255,.40);
+        }
+        .editor-step-heading { gap: .82rem; margin: 0 0 1rem; }
+        .editor-step-number {
+            display: grid; place-items: center; width: 43px; height: 43px;
+            flex: 0 0 43px; border: 1px solid rgba(255,255,255,.55);
+            border-radius: 14px; color: #fff;
+            background: linear-gradient(145deg,#0b7044,#063e2b);
+            box-shadow: 0 5px 12px rgba(7,83,51,.18);
+            font-size: .78rem; font-weight: 900;
+        }
+        .editor-step-heading h2 {
+            color: #16271d; font-size: 1.28rem !important;
+            font-weight: 850 !important; letter-spacing: -.04em;
+        }
+        .editor-step-heading p { color: #718078; font-size: .9rem; }
+        .st-key-upload_panel [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-drawing_panel [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-comparison_panel [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-results_panel [data-testid="stVerticalBlockBorderWrapper"],
+        .st-key-proposal_panel [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid #e0eae2; border-radius: 22px;
+            background: linear-gradient(145deg,#fff 68%,#f8fbf8 100%);
+            box-shadow: 0 7px 22px rgba(15,57,33,.055);
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+        .st-key-upload_panel [data-testid="stVerticalBlockBorderWrapper"]:hover,
+        .st-key-drawing_panel [data-testid="stVerticalBlockBorderWrapper"]:hover,
+        .st-key-comparison_panel [data-testid="stVerticalBlockBorderWrapper"]:hover,
+        .st-key-results_panel [data-testid="stVerticalBlockBorderWrapper"]:hover,
+        .st-key-proposal_panel [data-testid="stVerticalBlockBorderWrapper"]:hover {
+            border-color: #c8ddce;
+            box-shadow: 0 10px 27px rgba(15,57,33,.075);
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"] {
+            border: 1.5px dashed #8cb59a; border-radius: 17px;
+            background: linear-gradient(135deg,#f8fcf8,#edf6ef);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+        }
+        .st-key-upload_panel [data-testid="stFileUploaderDropzone"]:hover {
+            border-color: #0b7044; background: #f0f8f2;
+        }
+        .st-key-upload_panel [role="radiogroup"] { gap: .55rem; }
+        .st-key-upload_panel [role="radiogroup"] label {
+            padding: .48rem .82rem; border: 1px solid #e0eae2;
+            border-radius: 12px; background: #fff;
+            transition: background .16s ease, border-color .16s ease;
+        }
+        .st-key-upload_panel [role="radiogroup"] label:has(input:checked) {
+            border-color: #9dc5a8; background: #eaf5ec;
+            color: #064b30; font-weight: 750;
+        }
+        .st-key-drawing_panel [data-testid="stCustomComponentV1"] {
+            overflow: hidden !important; border: 1px solid #dfeae2;
+            border-radius: 17px; background: #f8fbf8;
+            box-shadow: 0 5px 18px rgba(15,57,33,.07);
+        }
+        .st-key-drawing_panel [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        .st-key-drawing_panel [data-testid="stSlider"],
+        .st-key-drawing_panel [data-testid="stColorPicker"] {
+            border-radius: 13px;
+        }
+        .st-key-comparison_panel [data-testid="stImage"] img,
+        .st-key-results_panel [data-testid="stImage"] img {
+            border-radius: 17px; box-shadow: 0 4px 13px rgba(15,57,33,.055);
+        }
+        .st-key-results_panel [data-testid="stMetric"] {
+            min-height: 100px; border: 1px solid #dceade;
+            border-radius: 18px; background: linear-gradient(145deg,#f0f7f1,#e5f1e7);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+        }
+        .st-key-proposal_panel [data-testid="stForm"] {
+            padding: .9rem; border: 1px solid #e2ece4;
+            border-radius: 17px; background: #f8fbf8;
+        }
+        .st-key-proposal_panel [data-testid="stFormSubmitButton"] > button {
+            width: 100%; min-height: 3rem; border-radius: 14px;
+            background: linear-gradient(110deg,#075333,#12804d);
+            box-shadow: 0 6px 16px rgba(7,83,51,.18);
+            font-size: .96rem; font-weight: 820;
+        }
+        .st-key-proposal_panel [data-testid="stFormSubmitButton"] > button:hover {
+            background: linear-gradient(110deg,#063e2b,#075333);
+            box-shadow: 0 9px 20px rgba(7,83,51,.22);
+        }
+        .st-key-drawing_panel .stButton > button {
+            border-color: #d7e5da; color: #235b3c;
+            background: #f0f7f1; box-shadow: none;
+        }
+        .st-key-drawing_panel .stButton > button p { color: #235b3c !important; }
+        @media (max-width: 700px) {
+            .editor-page-hero { padding: 1.05rem 1rem 1rem; border-radius: 19px; }
+            .editor-page-hero h1 { font-size: 1.72rem !important; }
+            .editor-page-hero p { font-size: .86rem; line-height: 1.45; }
+            .editor-page-flow { gap: .32rem; }
+            .editor-page-flow span { padding: .28rem .5rem; font-size: .66rem; }
+            .editor-page-flow i { width: 8px; }
+            .editor-step-number { width: 37px; height: 37px; flex-basis: 37px; }
+        }
         </style>
         """
     )
@@ -372,6 +517,26 @@ def render_page_header(eyebrow: str, title: str, description: str) -> None:
             <div class="page-hero-eyebrow">{escape(eyebrow)}</div>
             <h1>{escape(title)}</h1>
             <p>{escape(description)}</p>
+          </div>
+        </section>
+        """
+    )
+
+
+def render_editor_page_header() -> None:
+    """Distinct welcome panel for the second-page project editor."""
+    st.html(
+        """
+        <section class="editor-page-hero">
+          <div class="editor-page-kicker">DEIN IDEENSTUDIO</div>
+          <h1>Mach aus einem Ort deine Idee.</h1>
+          <p>Lade ein Foto hoch, zeichne deine Ergänzungen ein und entdecke, wie dein Vorschlag den Ort verändern könnte.</p>
+          <div class="editor-page-flow" aria-label="Ablauf">
+            <span>01&nbsp; Foto</span><i></i>
+            <span>02&nbsp; Zeichnen</span><i></i>
+            <span>03&nbsp; Vergleichen</span><i></i>
+            <span>04&nbsp; Auswerten</span><i></i>
+            <span>05&nbsp; Teilen</span>
           </div>
         </section>
         """
