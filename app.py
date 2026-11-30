@@ -349,7 +349,7 @@ st.caption(f"Schritt {slide} von 5")
 st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,6))+'</div>')
 
 # Floating circular wizard navigation arrows
-st.markdown("""
+st.html("""
 <style>
 .st-key-wizard_nav_prev, .st-key-wizard_nav_next {
   position: fixed !important;
