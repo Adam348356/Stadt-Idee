@@ -65,7 +65,6 @@ def photo_canvas(
         height=height,
         width=width,
         drawing_mode=drawing_mode,
-        return_image_data=True,
         key=key,
     )
 
