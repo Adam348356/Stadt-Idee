@@ -39,9 +39,18 @@ def apply_app_theme() -> None:
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: var(--city-muted); }
         [data-testid="stSidebar"] [role="radiogroup"] { gap: .3rem; }
         [data-testid="stSidebar"] [role="radiogroup"] label {
-            border-radius: 11px;
-            padding: .45rem .65rem;
-            transition: background .15s ease;
+            border-radius: 14px;
+            padding: .8rem 1rem;
+            min-height: 3.25rem;
+            transition: background .15s ease, transform .15s ease;
+        }
+        [data-testid="stSidebar"] [role="radiogroup"] label p {
+            font-size: 1.08rem !important;
+            font-weight: 750 !important;
+        }
+        [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+            background: #f1f6f2;
+            transform: translateX(2px);
         }
         [data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"] > div:first-child { display: none; }
         [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #f1f6f2; }
