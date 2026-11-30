@@ -327,9 +327,9 @@ if st.query_params.get("projekt"):
 
 render_editor_page_header()
 
-# Four-step horizontal wizard. State survives Streamlit reruns.
+# Five-step wizard with separate analysis and publishing slides. State survives reruns.
 slide = int(st.session_state.get("editor_slide", 1))
-slide = min(4, max(1, slide))
+slide = min(5, max(1, slide))
 def move_slide(target):
     st.session_state["editor_slide"] = target
     st.rerun()
@@ -345,8 +345,8 @@ st.html("""
 .wizard-dot.done { background:#73a987; }
 </style>
 """)
-st.caption(f"Schritt {slide} von 4")
-st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,5))+'</div>')
+st.caption(f"Schritt {slide} von 5")
+st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,6))+'</div>')
 
 @st.cache_resource(show_spinner="KI-Modell wird geladen …")
 def cached_model(model_path: str, model_mtime_ns: int):
@@ -484,27 +484,5 @@ with st.container(border=True,key="results_panel"):
     if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
     st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
 
-with st.container(border=True,key="proposal_panel"):
-    render_editor_step("","Vorschlag veröffentlichen","Überprüfe den Vorschlag und teile ihn.")
-    if results:
-        try: suggested_title,suggested_description=describe_project(dict(counts))
-        except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
-        detail=", ".join(f"{count} × {label}" for label,count in counts.items())
-        generated_description=f"An diesem Ort ({location_name.strip()}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
-        st.markdown("**Beschreibung**"); st.write(generated_description)
-        count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
-        with st.form(f"submit_project_{count_signature}"):
-            project_title=st.text_input("Projekttitel",value=suggested_title,key=f"new_editor_title_{count_signature}")
-            submitted=st.form_submit_button("Projekt einreichen")
-        if submitted:
-            try:
-                if not location_name.strip(): raise ValueError("Bitte gib den Ortsnamen ein.")
-                save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name.strip())
-            except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
-            except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
-            else:
-                st.success("Dein Vorschlag wurde gespeichert!")
-                st.session_state["open_projects_after_submit"]=True
-                st.rerun()
-back_col,_=st.columns([1,2])
+# Slide 5: description and publishing\nif slide == 4:\n    st.markdown("### Analyse abgeschlossen")\n    st.caption("Die Ergebnisse sind bereit. Auf der nächsten Seite kannst du den Vorschlag beschreiben und einreichen.")\n    if st.button("Weiter zur Projektbeschreibung", use_container_width=True): move_slide(5)\n    st.stop()\n\nif slide == 5:\n    with st.container(border=True,key="proposal_panel"):\n        render_editor_step("05","Projektbeschreibung und Einreichung","Überprüfe den Vorschlag, gib ihm einen Titel und teile ihn.")\n        if results:\n            try: suggested_title,suggested_description=describe_project(dict(counts))\n            except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."\n            detail=", ".join(f"{count} × {label}" for label,count in counts.items())\n            location_name = st.session_state.get("wizard_location", "").strip()\n            project_date = st.session_state.get("wizard_date") or datetime.now().date()\n            generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"\n            st.markdown("**Beschreibung**"); st.write(generated_description)\n            count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]\n            with st.form(f"submit_project_{count_signature}"):\n                project_title=st.text_input("Projekttitel",value=suggested_title,key=f"new_editor_title_{count_signature}")\n                submitted=st.form_submit_button("Projekt einreichen")\n            if submitted:\n                try:\n                    if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")\n                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name)\n                except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")\n                except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")\n                else:\n                    st.success("Dein Vorschlag wurde gespeichert!")\n                    st.session_state["open_projects_after_submit"]=True\n                    st.rerun()\n    if st.button("Zurück zur Analyse",use_container_width=True): move_slide(4)\nback_col,_=st.columns([1,2])
 if back_col.button("Zurück zum Zeichnen",use_container_width=True): move_slide(3)
