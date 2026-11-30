@@ -694,6 +694,10 @@ def apply_app_theme() -> None:
         .st-key-profile_avatar_panel img { border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
         .st-key-profile_avatar_panel button { border-radius:999px !important; }
         @media(max-width:700px){ .st-key-profile_hero_card{padding:.8rem !important;border-radius:20px !important;} .profile-display-name{font-size:1.55rem;} }
+
+        /* Profile avatar placed on the right, with a circular frame */
+        .st-key-profile_avatar_panel [data-testid="stImage"] img { width:220px !important; height:220px !important; object-fit:cover !important; border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
+        .st-key-profile_avatar_panel button { border-radius:999px !important; }
 </style>
         """
     )
