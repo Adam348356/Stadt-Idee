@@ -716,13 +716,6 @@ def apply_app_theme() -> None:
         .project-post-avatar-fallback { position:absolute !important; right:12px !important; top:-18px !important; width:66px !important; height:66px !important; border-radius:50% !important; z-index:5 !important; border:5px solid white !important; outline:3px solid #16804d !important; box-shadow:0 5px 16px rgba(7,83,51,.18) !important; box-sizing:border-box !important; }
         .city-project-card { overflow:visible !important; }
         .project-card-visual { overflow:hidden !important; border-radius:0 0 20px 20px !important; }
-        [class*="st-key-project_card_"] { position:relative !important; overflow:visible !important; }
-        [class*="st-key-project_card_"] button {
-            position:absolute !important; inset:0 !important;
-            width:100% !important; height:100% !important; min-height:100% !important;
-            opacity:0 !important; z-index:20 !important; cursor:pointer !important;
-            padding:0 !important; margin:0 !important; border:0 !important;
-        }
 
         /* Unified modern polish across the app */
         .block-container { max-width: 1280px !important; }
