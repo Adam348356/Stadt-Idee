@@ -345,7 +345,6 @@ st.html("""
 """)
 st.caption(f"Schritt {slide} von 4")
 st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,5))+'</div>')
-st.markdown('<div class="editor-slide">', unsafe_allow_html=True)
 
 @st.cache_resource(show_spinner="KI-Modell wird geladen …")
 def cached_model(model_path: str, model_mtime_ns: int):
