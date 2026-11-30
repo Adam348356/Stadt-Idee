@@ -42,6 +42,9 @@ def apply_app_theme() -> None:
             border-radius: 14px;
             padding: .8rem 1rem;
             min-height: 3.25rem;
+            width: calc(100% + 2rem) !important;
+            margin-left: -1rem !important;
+            box-sizing: border-box !important;
             transition: background .15s ease, transform .15s ease;
         }
         [data-testid="stSidebar"] [role="radiogroup"] label p {
