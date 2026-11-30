@@ -418,7 +418,7 @@ if slide == 3:
         if st.button("Zeichnung zurücksetzen",key="new_editor_reset"):
             st.session_state["new_editor_reset_n"]=st.session_state.get("new_editor_reset_n",0)+1
             st.rerun()
-        canvas_key=sha256(uploaded.getvalue()).hexdigest()[:16]
+        canvas_key=sha256(uploaded).hexdigest()[:16]
         canvas_result=photo_canvas(background_image=canvas_image,fill_color="rgba(0,0,0,0)",stroke_width=stroke,stroke_color=color,update_streamlit=True,height=canvas_height,width=canvas_width,drawing_mode=tool_map[tool],key=f"city_canvas_{canvas_key}_{st.session_state.get('new_editor_reset_n',0)}")
     if canvas_result.image_data is not None:
         canvas_rgba=np.asarray(canvas_result.image_data,dtype=np.uint8)
