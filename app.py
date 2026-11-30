@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "model" / "keras_model.h5"
 LABELS_PATH = ROOT / "model" / "labels.txt"
 
-st.set_page_config(page_title="Meine Stadt, meine Idee", page_icon="🏙️", layout="wide")
+st.set_page_config(page_title="Meine Stadt, meine Idee", layout="wide")
 apply_app_theme()
 render_brand_header(load_featured_project_image(PROJECTS_DB))
 
@@ -191,7 +191,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
         st.subheader("Das wurde dem Ort hinzugefügt")
         render_comparison(project, f"detail_comparison_{project['id']}")
         st.html(
-            f'<div class="project-description-strip"><span class="leaf">🌿</span>'
+            f'<div class="project-description-strip">'
             f'<span><strong>{escape(_project_difference_text(project))}</strong><br>{escape(project["description"])}</span></div>'
         )
         metric_columns = st.columns(len(EXPECTED_CLASSES))
