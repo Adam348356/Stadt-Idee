@@ -360,40 +360,57 @@ with st.sidebar:
     )
 
 if selected_page == "Profil":
-    render_page_header("MEIN BEREICH", "Dein Profil", "Deine Angaben und dein Profilbild.")
     username = st.session_state.get("account_username", "")
+    city = st.session_state.get("account_city", "")
     photo = get_profile_photo(username)
-    profile_col, details_col = st.columns([1, 2])
-    with profile_col:
-        if photo:
-            st.image(photo, width=220)
-            if st.button("Profilbild ändern", key="profile_avatar_change"):
+    render_page_header("MEIN BEREICH", "Dein Profil", "Verwalte deine Angaben und gestalte deinen persönlichen Auftritt.")
+    with st.container(key="profile_hero_card"):
+        avatar_col, identity_col = st.columns([1, 2.8], vertical_alignment="center")
+        with avatar_col:
+            with st.container(key="profile_avatar_panel"):
+                if photo:
+                    st.image(photo, width=220)
+                    if st.button("Profilbild ändern", key="profile_avatar_change", use_container_width=True):
+                        st.session_state["profile_upload_open"] = True
+                else:
+                    if st.button("MS", key="profile_avatar_trigger", help="Klicken, um ein Profilbild auszuwählen", use_container_width=True):
+                        st.session_state["profile_upload_open"] = True
+        with identity_col:
+            st.html("<div class='profile-kicker'>DEIN STADT-KONTO</div>")
+            st.markdown(f"<div class='profile-display-name>{escape(username)}</div>", unsafe_allow_html=True)
+            st.html("<div class='profile-status-pill'>Mit deiner Stadt verbunden</div>")
+            st.caption("Dein Profil ist der Ausgangspunkt für deine Ideen in der Stadt.")
+    info_col, city_col = st.columns(2)
+    with info_col:
+        with st.container(border=True, key="profile_info_card"):
+            st.html("<div class='profile-card-label'>KONTO</div>")
+            st.markdown(f"<div class='profile-info-value>{escape(username)}</div>", unsafe_allow_html=True)
+            st.caption("Benutzername")
+    with city_col:
+        with st.container(border=True, key="profile_city_card"):
+            st.html("<div class='profile-card-label'>DEINE STADT</div>")
+            st.markdown(f"<div class='profile-info-value>{escape(city)}</div>", unsafe_allow_html=True)
+            st.caption("Die Projekte in der Übersicht und Stadtkarte werden nach dieser Stadt gefiltert.")
+    with st.container(border=True, key="profile_photo_card"):
+        st.html("<div class='profile-card-label'>PROFILBILD</div>")
+        st.write("Wähle ein Bild, das auf deinem Profil angezeigt wird.")
+        uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload") if st.session_state.get("profile_upload_open", False) else None
+        if not st.session_state.get("profile_upload_open", False):
+            if st.button("Bild auswählen", key="profile_upload_open_button"):
                 st.session_state["profile_upload_open"] = True
-        else:
-            if st.button("MS", key="profile_avatar_trigger", help="Klicken, um ein Profilbild auszuwählen"):
-                st.session_state["profile_upload_open"] = True
-    with details_col:
-        st.subheader(username)
-        st.write("Wohnstadt")
-        st.markdown(f"**{escape(st.session_state.get('account_city', ''))}**")
-        st.caption("Deine Stadt bestimmt, welche Projekte du in der Übersicht und auf der Stadtkarte siehst.")
-    st.divider()
-    st.subheader("Profilbild")
-    uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload") if st.session_state.get("profile_upload_open", False) else None
-    if not st.session_state.get("profile_upload_open", False):
-        st.caption("Klicke auf den Kreis mit MS, um ein Bild auszuwählen.")
-    if uploaded_profile:
-        try:
-            profile_image = Image.open(uploaded_profile).convert("RGB")
-            profile_image.thumbnail((600,600))
-            buf = BytesIO()
-            profile_image.save(buf,format="JPEG",quality=88)
-            save_profile_photo(username,buf.getvalue())
-            st.session_state["profile_upload_open"] = False
-            st.success("Profilbild gespeichert.")
-            st.rerun()
-        except Exception:
-            st.error("Das Bild konnte nicht verarbeitet werden.")
+                st.rerun()
+        if uploaded_profile:
+            try:
+                profile_image = Image.open(uploaded_profile).convert("RGB")
+                profile_image.thumbnail((600,600))
+                buf = BytesIO()
+                profile_image.save(buf,format="JPEG",quality=88)
+                save_profile_photo(username,buf.getvalue())
+                st.session_state["profile_upload_open"] = False
+                st.success("Profilbild gespeichert.")
+                st.rerun()
+            except Exception:
+                st.error("Das Bild konnte nicht verarbeitet werden.")
     st.stop()
 
 if selected_page == "Stadtkarte":
