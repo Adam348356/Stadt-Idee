@@ -242,7 +242,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
       width: 58px !important; height: 58px !important; min-height: 58px !important;
       border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
       background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
-      color: #0b7044 !important; font-size: 1.55rem !important; font-weight: 700 !important;
+      color: #0b7044 !important; font-size: 1.55rem !important; font-weight: 900 !important; opacity:1 !important; visibility:visible !important;
       box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
       transition: all .2s ease !important; padding: 0 !important;
     }
@@ -250,7 +250,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
       transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
       box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
     }
-    .st-key-detail_prev button:disabled, .st-key-detail_next button:disabled { opacity:.30 !important; cursor:not-allowed !important; }
+    .st-key-detail_prev button:disabled, .st-key-detail_next button:disabled { opacity:.65 !important; cursor:not-allowed !important; color:#0b7044 !important; }\n    .st-key-detail_prev button p, .st-key-detail_next button p { color:#0b7044 !important; opacity:1 !important; visibility:visible !important; font-weight:900 !important; margin:0 !important; }
     @media (max-width: 700px) {
       .st-key-detail_prev { left:.45rem !important; } .st-key-detail_next { right:.45rem !important; }
       .st-key-detail_prev, .st-key-detail_next, .st-key-detail_prev button, .st-key-detail_next button { width:46px !important; }
