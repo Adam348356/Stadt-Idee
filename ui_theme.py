@@ -581,6 +581,42 @@ def apply_app_theme() -> None:
             .projects-section-copy { min-width: 0; }
             .projects-section-title { font-size: 1.24rem; }
         }
+        
+        /* Unified wide, rounded input styling across the app */
+        [data-testid="stTextInput"] input,
+        [data-testid="stNumberInput"] input,
+        [data-testid="stDateInput"] input,
+        [data-testid="stTimeInput"] input,
+        [data-testid="stTextArea"] textarea,
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+            min-height: 3.35rem !important; border: 1.5px solid #d8e6dc !important;
+            border-radius: 17px !important; background: linear-gradient(120deg,#fff,#f8fcf8) !important;
+            box-shadow: 0 4px 16px rgba(7,83,51,.045) !important;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+        }
+        [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
+        [data-testid="stDateInput"] input, [data-testid="stTimeInput"] input,
+        [data-testid="stTextArea"] textarea { padding: .8rem 1rem !important; font-size: 1rem !important; }
+        [data-testid="stTextInput"] input:focus, [data-testid="stNumberInput"] input:focus,
+        [data-testid="stDateInput"] input:focus, [data-testid="stTimeInput"] input:focus,
+        [data-testid="stTextArea"] textarea:focus,
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within {
+            border-color:#16804d !important; box-shadow:0 0 0 4px rgba(22,128,77,.12),0 7px 20px rgba(7,83,51,.06) !important;
+        }
+        [data-testid="stTextArea"] textarea { min-height: 110px; border-radius:17px !important; }
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div { padding-left:.55rem; }
+        [data-testid="stFileUploaderDropzone"] { border-radius:20px !important; padding:1.15rem !important; }
+        [data-testid="stForm"] { border-radius:20px; }
+        [data-testid="stCheckbox"] label, [data-testid="stRadio"] label { border-radius:12px; }
+        @media (max-width:700px) {
+            [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
+            [data-testid="stDateInput"] input, [data-testid="stTimeInput"] input,
+            [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+            [data-testid="stMultiSelect"] [data-baseweb="select"] > div { min-height:3.1rem !important; border-radius:15px !important; }
+        }
         </style>
         """
     )
