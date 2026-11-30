@@ -436,12 +436,39 @@ if selected_page == "Stadtkarte":
                 return None
 
         st.markdown("#### Projekte auf der Karte")
-        st.caption("Die Karte nutzt die bei der Einreichung angegebene Adresse oder Ortsbeschreibung.")
+        st.caption("Die Markierungsfarbe zeigt, welche Art von Veränderung vorgeschlagen wird.")
+
+        # Assign a project category and a consistent marker color from its detected objects.
+        map_categories = {
+            "Grün & Natur": {"color": "#23834b", "objects": {"Bäume", "Beete"}},
+            "Mobilität": {"color": "#2878c7", "objects": {"Fahrradständer"}},
+            "Aufenthalt": {"color": "#e39a24", "objects": {"Bänke"}},
+            "Gemischte Idee": {"color": "#8855bb", "objects": set()},
+        }
+        def categorize_project(project):
+            active = {label for label, amount in project.get("counts", {}).items() if int(amount) > 0}
+            matches = [name for name, spec in map_categories.items() if active & spec["objects"]]
+            if len(matches) > 1:
+                return "Gemischte Idee", map_categories["Gemischte Idee"]["color"]
+            if matches:
+                category = matches[0]
+                return category, map_categories[category]["color"]
+            return "Andere Idee", "#64748b"
+
+        legend_items = [
+            ("#23834b", "Grün & Natur"),
+            ("#2878c7", "Mobilität"),
+            ("#e39a24", "Aufenthalt"),
+            ("#8855bb", "Gemischte Idee"),
+            ("#64748b", "Andere Idee"),
+        ]
+        st.html('<div class="city-map-legend">'+''.join(f'<span class="city-map-legend-item"><i style="background:{color}"></i>{label}</span>' for color,label in legend_items)+'</div>')
         with st.spinner("Projektorte werden auf der Karte gesucht …"):
             mapped = []
             unmapped = []
             for project in projects_for_map:
                 address = str(project.get("location", "")).strip()
+                category, marker_color = categorize_project(project)
                 if not address:
                     unmapped.append(project)
                     continue
@@ -452,12 +479,14 @@ if selected_page == "Stadtkarte":
                         "longitude": coordinates[1],
                         "Projekt": project["title"],
                         "Ort": address,
+                        "Kategorie": category,
+                        "color": marker_color,
                     })
                 else:
                     unmapped.append(project)
 
         if mapped:
-            st.map(pd.DataFrame(mapped), latitude="latitude", longitude="longitude", use_container_width=True)
+            st.map(pd.DataFrame(mapped), latitude="latitude", longitude="longitude", color="color", use_container_width=True)
             st.caption(f"{len(mapped)} Projektorte auf der Karte · {len(projects_for_map)} Projekte insgesamt")
         else:
             st.info("Noch konnten keine Projektorte auf der Karte dargestellt werden. Prüfe, ob die Ortsangaben möglichst genau sind.")
