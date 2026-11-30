@@ -384,43 +384,14 @@ except (UnidentifiedImageError, OSError, ValueError) as exc:
     if st.button("Foto neu auswählen"): move_slide(1)
     st.stop()
 
-# Slide 2: project details
-if slide == 2:
-    # Initialize widget keys only before the widgets are instantiated.
-    if "wizard_location_input" not in st.session_state:
-        st.session_state["wizard_location_input"] = st.session_state.get("wizard_location", "")
-    if "wizard_date_input" not in st.session_state:
-        st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
-    with st.container(border=True, key="upload_panel"):
-        render_editor_step("02", "Ort und Details", "Gib dem Entwurf einen Ort und ein Datum.")
-        location_input = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input")
-        date_input = st.date_input("Datum", key="wizard_date_input")
-        st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
-        back_col, next_col = st.columns(2)
-        if back_col.button("Zurück", use_container_width=True): move_slide(1)
-        if next_col.button("Weiter zum Zeichnen", use_container_width=True):
-            location_to_save = str(st.session_state.get("wizard_location_input", "")).strip()
-            if not location_to_save:
-                st.error("Bitte gib einen Ortsnamen ein.")
-            else:
-                # Copy widget values into non-widget keys before switching slides.
-                st.session_state["wizard_location"] = location_to_save
-                st.session_state["wizard_date"] = st.session_state.get("wizard_date_input", datetime.now().date())
-                st.session_state["editor_slide"] = 3
-                st.rerun()
-    st.stop()
-
-location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
-project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
-
 # Prepare the canvas image consistently for drawing and the later analysis slide.
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
 original_array = np.asarray(canvas_image)
 
 # Slide 3: drawing
-if slide == 3:
+if slide == 2:
     with st.container(border=True, key="drawing_panel"):
-        render_editor_step("03", "Deine Idee einzeichnen", "Markiere die Ergänzungen direkt im Foto.")
+        render_editor_step("02", "Deine Idee einzeichnen", "Markiere die Ergänzungen direkt im Foto.")
         tool = st.selectbox("Zeichenmodus", ["Freihand","Rechteck","Kreis","Auswählen und anpassen"], key="new_editor_tool")
         tool_map={"Freihand":"freedraw","Rechteck":"rect","Kreis":"circle","Auswählen und anpassen":"transform"}
         control_col,color_col=st.columns([1,2])
@@ -441,11 +412,40 @@ if slide == 3:
             st.session_state["wizard_boxes"]=boxes
         except (ValueError,cv2.error) as exc: st.error(f"Zeichnung konnte nicht verarbeitet werden: {exc}")
     back_col,next_col=st.columns(2)
-    if back_col.button("Zurück zu den Details",use_container_width=True): move_slide(2)
-    if next_col.button("Zur Analyse",use_container_width=True):
+    if back_col.button("Zurück zum Foto",use_container_width=True): move_slide(1)
+    if next_col.button("Weiter zu den Details",use_container_width=True):
         if not st.session_state.get("wizard_boxes"): st.error("Bitte zeichne mindestens eine Ergänzung ein.")
-        else: move_slide(4)
+        else: move_slide(3)
     st.stop()
+
+# Slide 3: project details
+if slide == 3:
+    # Initialize widget keys only before the widgets are instantiated.
+    if "wizard_location_input" not in st.session_state:
+        st.session_state["wizard_location_input"] = st.session_state.get("wizard_location", "")
+    if "wizard_date_input" not in st.session_state:
+        st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
+    with st.container(border=True, key="upload_panel"):
+        render_editor_step("03", "Ort und Details", "Gib dem Entwurf einen Ort und ein Datum.")
+        location_input = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input")
+        date_input = st.date_input("Datum", key="wizard_date_input")
+        st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
+        back_col, next_col = st.columns(2)
+        if back_col.button("Zurück zur Zeichnung", use_container_width=True): move_slide(2)
+        if next_col.button("Weiter zur Analyse", use_container_width=True):
+            location_to_save = str(st.session_state.get("wizard_location_input", "")).strip()
+            if not location_to_save:
+                st.error("Bitte gib einen Ortsnamen ein.")
+            else:
+                # Copy widget values into non-widget keys before switching slides.
+                st.session_state["wizard_location"] = location_to_save
+                st.session_state["wizard_date"] = st.session_state.get("wizard_date_input", datetime.now().date())
+                st.session_state["editor_slide"] = 4
+                st.rerun()
+    st.stop()
+
+location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
+project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
 
 # Slide 4: analysis and publishing
 canvas_rgba=st.session_state.get("wizard_canvas_rgba")
