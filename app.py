@@ -45,7 +45,6 @@ LABELS_PATH = ROOT / "model" / "labels.txt"
 st.set_page_config(page_title="Meine Stadt, meine Idee", page_icon="🏙️", layout="wide")
 apply_app_theme()
 
-
 def photo_canvas(
     *,
     background_image: Image.Image,
@@ -58,40 +57,23 @@ def photo_canvas(
     drawing_mode: str,
     key: str,
 ):
-    """Render the photo directly into the drawable canvas as an embedded image.
-
-    Using a data URL avoids relying on the app's media-file route, which may be
-    rewritten by a hosting proxy.
-    """
-    resized_background = background_image.convert("RGB").resize(
-        (width, height), Image.Resampling.LANCZOS
-    )
-    buffer = BytesIO()
-    resized_background.save(buffer, format="JPEG", quality=92, optimize=True)
-    background_url = "data:image/jpeg;base64," + b64encode(buffer.getvalue()).decode("ascii")
-
-    component_value = drawable_canvas._component_func(
-        fillColor=fill_color,
-        strokeWidth=stroke_width,
-        strokeColor=stroke_color,
-        backgroundColor="",
-        backgroundImageURL=background_url,
-        realtimeUpdateStreamlit=update_streamlit and drawing_mode != "polygon",
-        canvasHeight=height,
-        canvasWidth=width,
-        drawingMode=drawing_mode,
-        initialDrawing={"version": "4.4.0", "background": ""},
-        displayToolbar=True,
-        displayRadius=3,
+    """Render the photo using the supported drawable-canvas API."""
+    return drawable_canvas.st_canvas(
+        fill_color=fill_color,
+        stroke_width=stroke_width,
+        stroke_color=stroke_color,
+        background_color="",
+        background_image=background_image,
+        update_streamlit=update_streamlit,
+        height=height,
+        width=width,
+        drawing_mode=drawing_mode,
+        initial_drawing={"version": "4.4.0", "background": ""},
+        display_toolbar=True,
+        point_display_radius=3,
         key=key,
-        default=None,
     )
-    if component_value is None:
-        return drawable_canvas.CanvasResult()
-    return drawable_canvas.CanvasResult(
-        np.asarray(drawable_canvas._data_url_to_image(component_value["data"])),
-        component_value["raw"],
-    )
+
 
 
 def _submit_comment(project_id: str, voter_id: str, author_key: str, body_key: str) -> None:
