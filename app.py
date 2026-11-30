@@ -367,8 +367,11 @@ if selected_page == "Profil":
     with profile_col:
         if photo:
             st.image(photo, width=220)
+            if st.button("Profilbild ändern", key="profile_avatar_change"):
+                st.session_state["profile_upload_open"] = True
         else:
-            st.html("<div style='width:180px;height:180px;border-radius:50%;background:linear-gradient(145deg,#e4f1e7,#b9d8c2);display:flex;align-items:center;justify-content:center;color:#075333;font-size:3rem;font-weight:800;'>MS</div>")
+            if st.button("MS", key="profile_avatar_trigger", help="Klicken, um ein Profilbild auszuwählen"):
+                st.session_state["profile_upload_open"] = True
     with details_col:
         st.subheader(username)
         st.write("Wohnstadt")
@@ -376,7 +379,9 @@ if selected_page == "Profil":
         st.caption("Deine Stadt bestimmt, welche Projekte du in der Übersicht und auf der Stadtkarte siehst.")
     st.divider()
     st.subheader("Profilbild")
-    uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload")
+    uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload") if st.session_state.get("profile_upload_open", False) else None
+    if not st.session_state.get("profile_upload_open", False):
+        st.caption("Klicke auf den Kreis mit MS, um ein Bild auszuwählen.")
     if uploaded_profile:
         try:
             profile_image = Image.open(uploaded_profile).convert("RGB")
@@ -384,6 +389,7 @@ if selected_page == "Profil":
             buf = BytesIO()
             profile_image.save(buf,format="JPEG",quality=88)
             save_profile_photo(username,buf.getvalue())
+            st.session_state["profile_upload_open"] = False
             st.success("Profilbild gespeichert.")
             st.rerun()
         except Exception:
