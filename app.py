@@ -232,6 +232,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
     # Reuse the editor's circular arrow styling and arrow glyphs.
     st.html("""
     <style>
+    .st-key-detail_prev:has(button:disabled), .st-key-detail_next:has(button:disabled) { display:none !important; }
     .st-key-detail_prev, .st-key-detail_next {
       position: fixed !important; top: 50vh !important; transform: translateY(-50%) !important;
       z-index: 9999 !important; width: 58px !important;
@@ -602,6 +603,7 @@ st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" 
 # Floating circular wizard navigation arrows
 st.html("""
 <style>
+.st-key-wizard_nav_prev:has(button:disabled), .st-key-wizard_nav_next:has(button:disabled) { display:none !important; }
 .st-key-wizard_nav_prev, .st-key-wizard_nav_next {
   position: fixed !important; top: 50vh !important; transform: translateY(-50%) !important;
   z-index: 9999 !important; width: 58px !important;
