@@ -693,6 +693,8 @@ def apply_app_theme() -> None:
         .profile-info-value { font-size:1.25rem; font-weight:800; color:#18211b; overflow-wrap:anywhere; }
         .st-key-profile_avatar_panel img { border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
         .st-key-profile_avatar_panel button { border-radius:999px !important; }
+        .profile-attribute-label { color:#16804d; font-size:.66rem; font-weight:850; letter-spacing:.12em; margin-bottom:.25rem; }
+        .profile-attribute-value { color:#17231c; font-size:1.12rem; font-weight:800; overflow-wrap:anywhere; padding:.55rem .7rem; border:1px solid #dceade; border-radius:14px; background:linear-gradient(120deg,#fff,#f1f8f2); }
         @media(max-width:700px){ .st-key-profile_hero_card{padding:.8rem !important;border-radius:20px !important;} .profile-display-name{font-size:1.55rem;} }
 
         /* Profile avatar placed on the right, with a circular frame */
