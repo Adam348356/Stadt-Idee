@@ -75,7 +75,7 @@ def photo_canvas(
         strokeWidth=stroke_width,
         strokeColor=stroke_color,
         backgroundColor="",
-        backgroundImage=background_url,
+        backgroundImageURL=background_url,
         realtimeUpdateStreamlit=update_streamlit and drawing_mode != "polygon",
         canvasHeight=height,
         canvasWidth=width,
