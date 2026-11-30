@@ -683,7 +683,18 @@ def apply_app_theme() -> None:
         [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stDateInput"] input, [data-testid="stTimeInput"] input, [data-testid="stTextArea"] textarea { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
         [data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stMultiSelect"] [data-baseweb="select"] > div { width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
         .st-key-project_location_search { width:100% !important; max-width:100% !important; overflow:visible !important; }
-        </style>
+        
+        /* Profile page: polished cards and identity panel */
+        .st-key-profile_hero_card { padding:1.15rem 1.25rem !important; border:1px solid #dceade !important; border-radius:24px !important; background:linear-gradient(135deg,#fff 0%,#f2f8f3 100%) !important; box-shadow:0 12px 30px rgba(7,83,51,.07) !important; margin-bottom:1.15rem; }
+        .profile-kicker,.profile-card-label { color:#16804d; font-size:.68rem; font-weight:850; letter-spacing:.15em; margin-bottom:.45rem; }
+        .profile-display-name { font-size:clamp(1.65rem,3vw,2.4rem); font-weight:850; letter-spacing:-.045em; color:#17231c; line-height:1.15; margin:.1rem 0 .65rem; }
+        .profile-status-pill { display:inline-block; padding:.4rem .75rem; border-radius:999px; background:#e4f2e7; color:#22613b; border:1px solid #cfe4d3; font-size:.78rem; font-weight:750; }
+        .st-key-profile_info_card,.st-key-profile_city_card,.st-key-profile_photo_card { border-radius:20px !important; border:1px solid #e0ebe2 !important; background:linear-gradient(145deg,#fff,#f8fbf8) !important; padding:1rem !important; box-shadow:0 5px 16px rgba(7,83,51,.045) !important; }
+        .profile-info-value { font-size:1.25rem; font-weight:800; color:#18211b; overflow-wrap:anywhere; }
+        .st-key-profile_avatar_panel img { border-radius:50% !important; border:4px solid white !important; box-shadow:0 0 0 2px #cde2d2,0 8px 20px rgba(7,83,51,.12) !important; }
+        .st-key-profile_avatar_panel button { border-radius:999px !important; }
+        @media(max-width:700px){ .st-key-profile_hero_card{padding:.8rem !important;border-radius:20px !important;} .profile-display-name{font-size:1.55rem;} }
+</style>
         """
     )
 
