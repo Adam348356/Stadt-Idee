@@ -618,6 +618,27 @@ def apply_app_theme() -> None:
             [data-testid="stMultiSelect"] [data-baseweb="select"] > div { min-height:3.1rem !important; border-radius:15px !important; }
         }
         
+        /* Keep the landing-page search input flush inside its wrapper (no offset/double frame). */
+        .st-key-project_location_search [data-baseweb="input"] {
+            width:100% !important; box-sizing:border-box !important;
+            border:1.5px solid #d6e5da !important; border-radius:18px !important;
+            overflow:hidden !important; box-shadow:0 5px 18px rgba(7,83,51,.055) !important;
+            background:linear-gradient(120deg,#fff,#f8fcf8) !important;
+        }
+        .st-key-project_location_search [data-baseweb="input"] input {
+            width:100% !important; box-sizing:border-box !important;
+            border:0 !important; outline:0 !important; border-radius:0 !important;
+            box-shadow:none !important; background:transparent !important;
+            min-height:3.35rem !important; margin:0 !important;
+        }
+        .st-key-project_location_search [data-baseweb="input"]:focus-within {
+            border-color:#16804d !important;
+            box-shadow:0 0 0 4px rgba(22,128,77,.12),0 8px 22px rgba(7,83,51,.07) !important;
+        }
+        .st-key-project_location_search [data-baseweb="input"] input:focus {
+            border:0 !important; box-shadow:none !important; outline:0 !important;
+        }
+
         /* Prevent decorated fields from overflowing or being clipped */
         [data-testid="stTextInput"], [data-testid="stNumberInput"], [data-testid="stDateInput"], [data-testid="stTimeInput"], [data-testid="stTextArea"], [data-testid="stSelectbox"], [data-testid="stMultiSelect"] { width:100% !important; min-width:0 !important; }
         [data-testid="stTextInput"] > div, [data-testid="stNumberInput"] > div, [data-testid="stDateInput"] > div, [data-testid="stTimeInput"] > div, [data-testid="stTextArea"] > div, [data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stMultiSelect"] [data-baseweb="select"] { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
