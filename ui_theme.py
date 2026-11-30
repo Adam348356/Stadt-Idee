@@ -723,6 +723,31 @@ def apply_app_theme() -> None:
             opacity:0 !important; z-index:20 !important; cursor:pointer !important;
             padding:0 !important; margin:0 !important; border:0 !important;
         }
+
+        /* Unified modern polish across the app */
+        .block-container { max-width: 1280px !important; }
+        [data-testid="stAppViewContainer"] { background: radial-gradient(ellipse at 12% 8%,rgba(216,235,222,.55),transparent 25%),radial-gradient(ellipse at 95% 22%,rgba(229,239,231,.45),transparent 22%),#f4f7f4 !important; }
+        [data-testid="stSidebar"] { backdrop-filter: blur(14px); }
+        [data-testid="stSidebar"] [role="radiogroup"] label { border:1px solid transparent; }
+        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { box-shadow:0 6px 18px rgba(7,83,51,.18); }
+        .brand-header,.landing-hero,.editor-page-hero { border-radius:26px !important; box-shadow:0 14px 36px rgba(8,50,29,.13) !important; }
+        .page-hero { border-radius:22px !important; box-shadow:0 8px 26px rgba(8,50,29,.07) !important; }
+        .editor-page-hero { padding:2rem 2.1rem !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { border-radius:22px !important; box-shadow:0 8px 25px rgba(15,55,32,.055) !important; }
+        [data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stSelectbox"] [data-baseweb="select"] > div,[data-testid="stDateInput"] input { border-radius:14px !important; background:#fff !important; min-height:46px; }
+        [data-testid="stFileUploaderDropzone"] { border:2px dashed #91b9a0 !important; border-radius:20px !important; padding:1.15rem !important; background:linear-gradient(145deg,#fff,#f7fbf8) !important; }
+        .stButton > button,[data-testid="stFormSubmitButton"] > button { border-radius:14px !important; min-height:48px !important; font-weight:780 !important; letter-spacing:.005em; }
+        [data-testid="stImage"] img { border-radius:18px !important; }
+        .city-project-card { border-radius:24px !important; box-shadow:0 10px 28px rgba(16,54,32,.08) !important; }
+        .city-project-card:hover { box-shadow:0 18px 40px rgba(16,54,32,.15) !important; }
+        .project-card-visual { height:270px !important; }
+        .project-card-copy { padding:1.15rem !important; }
+        .project-post-frame { border-radius:22px 22px 0 0 !important; background:linear-gradient(135deg,#f8fcf9,#eaf5ee) !important; }
+        .projects-section-heading { margin:1.3rem 0 1rem; }
+        [data-testid="stMetric"] { border-radius:18px !important; box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(8,50,29,.045); }
+        [data-testid="stDialog"] > div { border-radius:26px !important; }
+        hr { border-color:#e3ebe5 !important; margin:1.5rem 0 !important; }
+        @media(max-width:700px){ .block-container {padding-left:.8rem!important;padding-right:.8rem!important;} .project-card-visual{height:220px!important;} .editor-page-hero{padding:1.2rem!important;} }
 </style>
         """
     )
