@@ -585,6 +585,26 @@ if st.query_params.get("projekt"):
 
 render_editor_page_header()
 
+# Manage projects submitted by the signed-in account.
+with st.expander("Meine eingereichten Projekte verwalten", expanded=False):
+    own_projects = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
+    own_projects = [p for p in own_projects if str(p.get("author", "")).strip().lower() == str(st.session_state.get("account_username", "")).strip().lower()]
+    if not own_projects:
+        st.caption("Du hast noch keine Projekte eingereicht.")
+    else:
+        st.caption("Hier kannst du deine eigenen Projekte dauerhaft löschen.")
+        for p in own_projects:
+            with st.container(border=True):
+                st.markdown(f"**{escape(p['title'])}**")
+                st.caption(p.get("location") or "Ort nicht angegeben")
+                delete_confirm = st.checkbox("Dieses Projekt wirklich löschen", key="delete_confirm_" + p["id"])
+                if st.button("Projekt löschen", key="delete_project_" + p["id"], disabled=not delete_confirm):
+                    if delete_project(p["id"], st.session_state.get("account_username", ""), PROJECTS_DB):
+                        st.success("Projekt gelöscht.")
+                        st.rerun()
+                    else:
+                        st.error("Das Projekt konnte nicht gelöscht werden.")
+
 # Five-step wizard with separate analysis and publishing slides. State survives reruns.
 slide = int(st.session_state.get("editor_slide", 1))
 slide = min(5, max(1, slide))
