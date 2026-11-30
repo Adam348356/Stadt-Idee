@@ -543,16 +543,12 @@ if selected_page == "Stadtkarte":
                 else:
                     unmapped.append(project)
 
-        # Always include the home city as a map anchor so the map starts there, even without project pins.
-        map_data = pd.DataFrame(mapped)
+        # Use Leaflet with OpenStreetMap tiles to explicitly center on the account's home city.
         if city_coordinates:
-            city_anchor = pd.DataFrame([{
-                "latitude": city_coordinates[0], "longitude": city_coordinates[1],
-                "Projekt": "", "Ort": city_name, "Kategorie": "", "color": "#64748b",
-            }])
-            map_data = pd.concat([map_data, city_anchor], ignore_index=True)
-        if not map_data.empty:
-            st.map(map_data, latitude="latitude", longitude="longitude", color="color", size=180, zoom=12, use_container_width=True)
+            map_points = json.dumps(mapped, ensure_ascii=False).replace("</", "<\\/")
+            map_center = json.dumps(city_coordinates)
+            map_html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>html,body,#map{{height:500px;margin:0;width:100%;}} .leaflet-popup-content{{font-family:Arial,sans-serif;}}</style></head><body><div id="map"></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>const center={map_center};const points={map_points};const map=L.map('map').setView(center,13);L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'&copy; OpenStreetMap'}}).addTo(map);points.forEach(p=>L.circleMarker([p.latitude,p.longitude],{{radius:9,color:p.color,fillColor:p.color,fillOpacity:0.85}}).addTo(map).bindPopup('<b>'+String(p.Projekt).replace(/[&<>]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;'}}[c]))+'</b><br>'+String(p.Ort)));</script></body></html>'''
+            st.components.v1.html(map_html, height=510, scrolling=False)
         else:
             st.info("Deine Wohnstadt konnte nicht geortet werden. Bitte prüfe sie im Profil.")
         if mapped:
