@@ -229,22 +229,39 @@ def show_project_details(project: dict, voter_id: str) -> None:
     st.html(f'<div class="detail-hero"><div class="detail-kicker">PROJEKT · {step} / {steps}</div></div>')
     st.html('<div class="detail-progress">'+''.join(f'<span class="detail-progress-dot {"active" if i==step else ""}"></span>' for i in range(1,steps+1))+'</div>')
 
-    # Floating controls are rendered before slide-specific st.stop() calls.
+    # Reuse the editor's circular arrow styling and arrow glyphs.
     st.html("""
     <style>
-    .st-key-detail_prev,.st-key-detail_next{position:fixed!important;top:50vh!important;transform:translateY(-50%)!important;z-index:9999!important;width:54px!important}
-    .st-key-detail_prev{left:calc(20rem + 1rem)!important}.st-key-detail_next{right:1rem!important}
-    .st-key-detail_prev button,.st-key-detail_next button{width:54px!important;height:54px!important;min-height:54px!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#e4f2e9)!important;color:#087344!important;border:1px solid #cce2d4!important;box-shadow:0 8px 26px rgba(8,78,48,.2)!important;font-size:1.8rem!important;font-weight:900!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important}
-    .st-key-detail_prev button p,.st-key-detail_next button p{color:#087344!important;font-size:1.8rem!important;font-weight:900!important;margin:0!important;line-height:1!important;opacity:1!important}
-    .st-key-detail_prev button:disabled p,.st-key-detail_next button:disabled p{color:#087344!important;opacity:1!important}
-    .st-key-detail_prev button:hover,.st-key-detail_next button:hover{transform:scale(1.08)!important}
-    @media(max-width:700px){.st-key-detail_prev{left:.4rem!important}.st-key-detail_next{right:.4rem!important}.st-key-detail_prev,.st-key-detail_next,.st-key-detail_prev button,.st-key-detail_next button{width:46px!important}.st-key-detail_prev button,.st-key-detail_next button{height:46px!important;min-height:46px!important}}
+    .st-key-detail_prev, .st-key-detail_next {
+      position: fixed !important; top: 50vh !important; transform: translateY(-50%) !important;
+      z-index: 9999 !important; width: 58px !important;
+    }
+    .st-key-detail_prev { left: calc(20rem + 1.15rem) !important; }
+    .st-key-detail_next { right: 1.15rem !important; }
+    .st-key-detail_prev button, .st-key-detail_next button {
+      width: 58px !important; height: 58px !important; min-height: 58px !important;
+      border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
+      background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
+      color: #0b7044 !important; font-size: 1.55rem !important; font-weight: 700 !important;
+      box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
+      transition: all .2s ease !important; padding: 0 !important;
+    }
+    .st-key-detail_prev button:hover, .st-key-detail_next button:hover {
+      transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
+      box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
+    }
+    .st-key-detail_prev button:disabled, .st-key-detail_next button:disabled { opacity:.30 !important; cursor:not-allowed !important; }
+    @media (max-width: 700px) {
+      .st-key-detail_prev { left:.45rem !important; } .st-key-detail_next { right:.45rem !important; }
+      .st-key-detail_prev, .st-key-detail_next, .st-key-detail_prev button, .st-key-detail_next button { width:46px !important; }
+      .st-key-detail_prev button, .st-key-detail_next button { height:46px !important;min-height:46px !important; }
+    }
     </style>
     """)
     left_nav,right_nav=st.columns(2)
-    if left_nav.button("‹",key="detail_prev",disabled=step<=1):
+    if left_nav.button("←",key="detail_prev",disabled=step<=1):
         st.session_state["detail_slider_step"]=step-1;st.rerun()
-    if right_nav.button("›",key="detail_next",disabled=step>=steps):
+    if right_nav.button("→",key="detail_next",disabled=step>=steps):
         st.session_state["detail_slider_step"]=step+1;st.rerun()
 
     if step == 1:
