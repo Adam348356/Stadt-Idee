@@ -606,253 +606,262 @@ with st.expander("Meine eingereichten Projekte verwalten", expanded=False):
                     else:
                         st.error("Das Projekt konnte nicht gelöscht werden.")
 
-# Five-step wizard with separate analysis and publishing slides. State survives reruns.
-slide = int(st.session_state.get("editor_slide", 1))
-slide = min(5, max(1, slide))
-def move_slide(target):
-    st.session_state["editor_slide"] = target
-    st.rerun()
+st.markdown("### Projekt erstellen")
+if st.button("Projekt erstellen", key="launch_project_creation", use_container_width=True):
+    st.session_state["project_creation_dialog_open"] = True
 
-st.html("""
-<style>
-.editor-slide { animation: slideIn .32s ease both; }
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] { animation: slideIn .32s ease both; }
-@keyframes slideIn { from {opacity:0; transform:translateX(32px)} to {opacity:1; transform:translateX(0)} }
-.wizard-dots { display:flex; justify-content:center; gap:12px; margin:1.2rem 0 .4rem; }
-.wizard-dot { width:12px;height:12px;border-radius:50%;background:#d6e3da;box-shadow:0 0 0 3px #edf4ef; }
-.wizard-dot.active { background:#0b7044;box-shadow:0 0 0 4px #dceee2; }
-.wizard-dot.done { background:#73a987; }
-</style>
-""")
-st.caption(f"Schritt {slide} von 5")
-st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,6))+'</div>')
-
-# Floating circular wizard navigation arrows
-st.html("""
-<style>
-.st-key-wizard_nav_prev:has(button:disabled), .st-key-wizard_nav_next:has(button:disabled) { display:none !important; }
-.st-key-wizard_nav_prev, .st-key-wizard_nav_next {
-  position: fixed !important; top: 50vh !important; transform: translateY(-50%) !important;
-  z-index: 9999 !important; width: 58px !important;
-}
-.st-key-wizard_nav_prev { left: calc(20rem + 1.15rem) !important; }
-.st-key-wizard_nav_next { right: 1.15rem !important; }
-.st-key-wizard_nav_prev button, .st-key-wizard_nav_next button {
-  width: 58px !important; height: 58px !important; min-height: 58px !important;
-  border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
-  background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
-  color: #0b7044 !important; font-size: 1.55rem !important; font-weight: 900 !important; opacity:1 !important; visibility:visible !important;
-  box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
-  transition: all .2s ease !important; padding: 0 !important;
-}
-.st-key-wizard_nav_prev button:hover, .st-key-wizard_nav_next button:hover {
-  transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
-  box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
-}
-.st-key-wizard_nav_prev button:disabled, .st-key-wizard_nav_next button:disabled { opacity:.65 !important; cursor:not-allowed !important; color:#0b7044 !important; }
-.st-key-wizard_nav_prev button p, .st-key-wizard_nav_next button p { color:#0b7044 !important; opacity:1 !important; visibility:visible !important; font-weight:900 !important; margin:0 !important; }
-.st-key-wizard_nav_prev button p *, .st-key-wizard_nav_next button p * { color:#0b7044 !important; }
-.st-key-wizard_nav_prev button:hover p, .st-key-wizard_nav_next button:hover p,
-.st-key-wizard_nav_prev button:hover p *, .st-key-wizard_nav_next button:hover p * { color:white !important; }
-.st-key-wizard_nav_prev button:not(:hover), .st-key-wizard_nav_next button:not(:hover) { color:#0b7044 !important; }
-.st-key-wizard_nav_prev button:not(:hover) p, .st-key-wizard_nav_next button:not(:hover) p { color:#0b7044 !important; }
-.st-key-wizard_nav_prev button:not(:hover) p *, .st-key-wizard_nav_next button:not(:hover) p * { color:#0b7044 !important; }
-@media (max-width: 700px) {
-  .st-key-wizard_nav_prev { left:.45rem !important; } .st-key-wizard_nav_next { right:.45rem !important; }
-  .st-key-wizard_nav_prev, .st-key-wizard_nav_next, .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button { width:46px !important; }
-  .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button { height:46px !important;min-height:46px !important; }
-}</style>
-""")
-nav_prev, nav_next = st.columns(2)
-with nav_prev:
-    if st.button("←", key="wizard_nav_prev", disabled=slide <= 1, help="Eine Slide zurück"):
-        move_slide(slide - 1)
-with nav_next:
-    if st.button("→", key="wizard_nav_next", disabled=slide >= 5, help="Eine Slide weiter"):
-        move_slide(slide + 1)
-
-
-@st.cache_resource(show_spinner="KI-Modell wird geladen …")
-def cached_model(model_path: str, model_mtime_ns: int):
-    return load_model(model_path)
-
-# Slide 1: photo selection
-if slide == 1:
-    with st.container(border=True, key="upload_panel"):
-        render_editor_step("01", "Foto hochladen", "Wähle ein Bild deines Ortes aus oder nimm direkt ein Foto auf.")
-        image_source = st.radio("Bildquelle", ["Datei hochladen", "Foto aufnehmen"], horizontal=True, key=f"new_editor_source_{st.session_state.get('wizard_reset_n',0)}")
-        uploaded = st.file_uploader("Foto auswählen", type=["png","jpg","jpeg","webp"], key=f"new_editor_upload_{st.session_state.get('wizard_reset_n',0)}") if image_source=="Datei hochladen" else st.camera_input("Foto aufnehmen", key=f"new_editor_camera_{st.session_state.get('wizard_reset_n',0)}")
-        if uploaded:
-            st.image(uploaded, caption="Ausgewähltes Foto", use_container_width=True)
-    if uploaded is not None:
-        st.session_state["wizard_upload_bytes"] = uploaded.getvalue()
-        st.session_state["wizard_upload_name"] = getattr(uploaded, "name", "foto")
-        if st.button("Weiter zum Ort", use_container_width=True):
-            st.session_state["editor_slide"]=2
+if st.session_state.get("project_creation_dialog_open"):
+    @st.dialog("Projekt erstellen", width="large")
+    def project_creation_dialog():
+        # Five-step wizard with separate analysis and publishing slides. State survives reruns.
+        slide = int(st.session_state.get("editor_slide", 1))
+        slide = min(5, max(1, slide))
+        def move_slide(target):
+            st.session_state["editor_slide"] = target
             st.rerun()
-    else:
-        st.caption("Wähle zunächst ein Foto, um fortzufahren.")
-    st.stop()
-
-uploaded = st.session_state.get("wizard_upload_bytes")
-# Use a persisted byte copy, independent of the uploader widget state across reruns.
-if uploaded is None:
-    st.warning("Bitte zuerst auf Schritt 1 ein Foto auswählen.")
-    if st.button("Zurück zu Foto", use_container_width=True): move_slide(1)
-    st.stop()
-
-try:
-    original_image = ImageOps.exif_transpose(Image.open(BytesIO(uploaded))).convert("RGB")
-except (UnidentifiedImageError, OSError, ValueError) as exc:
-    st.error(f"Das Bild konnte nicht geöffnet werden. ({exc})")
-    if st.button("Foto neu auswählen"): move_slide(1)
-    st.stop()
-
-# Prepare the canvas image consistently for drawing and the later analysis slide.
-canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
-original_array = np.asarray(canvas_image)
-
-# Slide 3: drawing
-if slide == 2:
-    with st.container(border=True, key="drawing_panel"):
-        render_editor_step("02", "Deine Idee einzeichnen", "Markiere die Ergänzungen direkt im Foto.")
-        tool = st.selectbox("Zeichenmodus", ["Freihand","Rechteck","Kreis","Auswählen und anpassen"], key="new_editor_tool")
-        tool_map={"Freihand":"freedraw","Rechteck":"rect","Kreis":"circle","Auswählen und anpassen":"transform"}
-        control_col,color_col=st.columns([1,2])
-        stroke=control_col.slider("Strichbreite",2,40,8,key="new_editor_stroke")
-        color=color_col.color_picker("Zeichenfarbe","#e53935",key="new_editor_color")
-        if st.button("Zeichnung zurücksetzen",key="new_editor_reset"):
-            st.session_state["new_editor_reset_n"]=st.session_state.get("new_editor_reset_n",0)+1
-            st.rerun()
-        canvas_key=sha256(uploaded).hexdigest()[:16]
-        canvas_result=photo_canvas(background_image=canvas_image,fill_color="rgba(0,0,0,0)",stroke_width=stroke,stroke_color=color,update_streamlit=True,height=canvas_height,width=canvas_width,drawing_mode=tool_map[tool],key=f"city_canvas_{canvas_key}_{st.session_state.get('new_editor_reset_n',0)}")
-    if canvas_result.image_data is not None:
-        canvas_rgba=np.asarray(canvas_result.image_data,dtype=np.uint8)
-        try:
-            composite=composite_canvas(original_array,canvas_rgba)
-            boxes=find_drawings(original_array,composite)
-            st.session_state["wizard_canvas_rgba"]=canvas_rgba
-            st.session_state["wizard_composite"]=composite
-            st.session_state["wizard_boxes"]=boxes
-        except (ValueError,cv2.error) as exc: st.error(f"Zeichnung konnte nicht verarbeitet werden: {exc}")
-    back_col,next_col=st.columns(2)
-    if back_col.button("Zurück zum Foto",use_container_width=True): move_slide(1)
-    if next_col.button("Weiter zu den Details",use_container_width=True):
-        if not st.session_state.get("wizard_boxes"): st.error("Bitte zeichne mindestens eine Ergänzung ein.")
-        else: move_slide(3)
-    st.stop()
-
-# Slide 3: project details
-if slide == 3:
-    # Initialize widget keys only before the widgets are instantiated.
-    if "wizard_location_input" not in st.session_state:
-        st.session_state["wizard_location_input"] = st.session_state.get("wizard_location", "")
-    if "wizard_date_input" not in st.session_state:
-        st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
-    with st.container(border=True, key="upload_panel"):
-        render_editor_step("03", "Ort und Details", "Gib die genaue Adresse oder einen möglichst präzisen Ort an, damit dein Projekt auf der Stadtkarte erscheint.")
-        location_input = st.text_input("Genauer Ort (Straße, Hausnummer und Stadt)", placeholder="Zum Beispiel: Musterstraße 1, Lübeck", help="Eine möglichst genaue Adresse hilft dabei, dein Projekt auf der Stadtkarte zu markieren.", max_chars=120, key="wizard_location_input")
-        date_input = st.date_input("Datum", key="wizard_date_input")
-        st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
-        back_col, next_col = st.columns(2)
-        if back_col.button("Zurück zur Zeichnung", use_container_width=True): move_slide(2)
-        if next_col.button("Weiter zur Analyse", use_container_width=True):
-            location_to_save = str(st.session_state.get("wizard_location_input", "")).strip()
-            if not location_to_save:
-                st.error("Bitte gib einen Ortsnamen ein.")
-            else:
-                # Copy widget values into non-widget keys before switching slides.
-                st.session_state["wizard_location"] = location_to_save
-                st.session_state["wizard_date"] = st.session_state.get("wizard_date_input", datetime.now().date())
-                st.session_state["editor_slide"] = 4
-                st.rerun()
-    st.stop()
-
-location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
-project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
-
-# Slide 4: analysis and publishing
-canvas_rgba=st.session_state.get("wizard_canvas_rgba")
-composite=st.session_state.get("wizard_composite")
-boxes=st.session_state.get("wizard_boxes",[])
-if canvas_rgba is None or composite is None or not boxes:
-    st.info("Bitte erst auf Schritt 3 zeichnen.")
-    if st.button("Zur Zeichenfläche"): move_slide(2)
-    st.stop()
-with st.container(border=True,key="comparison_panel"):
-    render_editor_step("04","KI-Auswertung","Deine eingezeichneten Bereiche werden klassifiziert.")
-    original_col,edited_col=st.columns(2)
-    original_col.image(canvas_image,caption="Vorher · Original",use_container_width=True)
-    edited_col.image(composite,caption="Nachher · Entwurf",use_container_width=True)
-
-try:
-    if not MODEL_PATH.is_file() or not LABELS_PATH.is_file(): raise FileNotFoundError("Modelldatei oder Labels fehlen.")
-    labels=read_labels(LABELS_PATH)
-    model=cached_model(str(MODEL_PATH),MODEL_PATH.stat().st_mtime_ns)
-    output_shape=model.output_shape[0] if isinstance(model.output_shape,list) else model.output_shape
-    if output_shape[-1]!=len(EXPECTED_CLASSES): raise ValueError("Das Modell muss vier Ausgabeklassen besitzen.")
-except Exception as exc:
-    st.error(f"Die KI-Auswertung kann nicht geladen werden: {exc}")
-    st.stop()
-
-results=[]; failures=[]
-scale_x=original_image.width/canvas_width; scale_y=original_image.height/canvas_height
-for number,(x,y,width,height) in enumerate(boxes,start=1):
-    try:
-        classification_image=white_background_crop(canvas_rgba,(x,y,width,height))
-        label,confidence=classify_crop(model,classification_image,labels)
-        results.append({"number":number,"label":label,"confidence":confidence,"position":f"x {round(x*scale_x)}, y {round(y*scale_y)} px","size":f"{round(width*scale_x)} × {round(height*scale_y)} px","box":(x,y,width,height),"classification_image":classification_image})
-    except Exception as exc: failures.append(f"Bereich {number}: {exc}")
-annotated=annotate_regions(composite,results)
-counts=Counter(item["label"] for item in results)
-if slide == 4:
-    with st.container(border=True,key="results_panel"):
-        annotated_col,count_col=st.columns([1.5,1])
-        annotated_col.image(annotated,caption="KI-erkannt",use_container_width=True)
-        with count_col:
-            st.markdown("#### Anzahl je Kategorie")
-            for name in EXPECTED_CLASSES: st.metric(name,counts.get(name,0))
-            for item in results:
-                st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
-                st.caption(f'{item["position"]} · {item["size"]}')
-        if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
-        st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
-    if st.button("Weiter zur Projektbeschreibung", use_container_width=True): move_slide(5)
-    st.stop()
-
-# Slide 5: description and publishing
-if slide == 5:
-    with st.container(border=True,key="proposal_panel"):
-        render_editor_step("05","Projektbeschreibung und Einreichung","Überprüfe den Vorschlag, gib ihm einen Titel und teile ihn.")
-        if results:
-            try: suggested_title,suggested_description=describe_project(dict(counts))
-            except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
-            detail=", ".join(f"{count} × {label}" for label,count in counts.items())
-            # Defensive fallback: read the visible widget value as well as the saved value.
-            location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
-            project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
-            if location_name and not st.session_state.get("wizard_location"):
-                st.session_state["wizard_location"] = location_name
-            generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
-            st.markdown("**Beschreibung**"); st.write(generated_description)
-            count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
-            with st.form(f"submit_project_{count_signature}"):
-                project_title=st.text_input("Projekttitel",value=suggested_title,key=f"new_editor_title_{count_signature}")
-                submitted=st.form_submit_button("Projekt einreichen")
-            if submitted:
-                try:
-                    if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")
-                    save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name,city=st.session_state.get("account_city", ""),author=st.session_state.get("account_username", ""))
-                except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
-                except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
-                else:
-                    st.success("Dein Vorschlag wurde gespeichert! Du kannst direkt ein weiteres Projekt erstellen.")
-                    # Reset wizard data and bump uploader widget keys for a fresh project.
-                    st.session_state["wizard_reset_n"] = st.session_state.get("wizard_reset_n", 0) + 1
-                    for state_key in ("wizard_upload_bytes", "wizard_upload_name", "wizard_canvas_rgba", "wizard_composite", "wizard_boxes", "wizard_location", "wizard_date"):
-                        st.session_state.pop(state_key, None)
-                    st.session_state["editor_slide"] = 1
+        
+        st.html("""
+        <style>
+        .editor-slide { animation: slideIn .32s ease both; }
+        [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] { animation: slideIn .32s ease both; }
+        @keyframes slideIn { from {opacity:0; transform:translateX(32px)} to {opacity:1; transform:translateX(0)} }
+        .wizard-dots { display:flex; justify-content:center; gap:12px; margin:1.2rem 0 .4rem; }
+        .wizard-dot { width:12px;height:12px;border-radius:50%;background:#d6e3da;box-shadow:0 0 0 3px #edf4ef; }
+        .wizard-dot.active { background:#0b7044;box-shadow:0 0 0 4px #dceee2; }
+        .wizard-dot.done { background:#73a987; }
+        </style>
+        """)
+        st.caption(f"Schritt {slide} von 5")
+        st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,6))+'</div>')
+        
+        # Floating circular wizard navigation arrows
+        st.html("""
+        <style>
+        .st-key-wizard_nav_prev:has(button:disabled), .st-key-wizard_nav_next:has(button:disabled) { display:none !important; }
+        .st-key-wizard_nav_prev, .st-key-wizard_nav_next {
+          position: fixed !important; top: 50vh !important; transform: translateY(-50%) !important;
+          z-index: 9999 !important; width: 58px !important;
+        }
+        .st-key-wizard_nav_prev { left: calc(20rem + 1.15rem) !important; }
+        .st-key-wizard_nav_next { right: 1.15rem !important; }
+        .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button {
+          width: 58px !important; height: 58px !important; min-height: 58px !important;
+          border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
+          background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
+          color: #0b7044 !important; font-size: 1.55rem !important; font-weight: 900 !important; opacity:1 !important; visibility:visible !important;
+          box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
+          transition: all .2s ease !important; padding: 0 !important;
+        }
+        .st-key-wizard_nav_prev button:hover, .st-key-wizard_nav_next button:hover {
+          transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
+          box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
+        }
+        .st-key-wizard_nav_prev button:disabled, .st-key-wizard_nav_next button:disabled { opacity:.65 !important; cursor:not-allowed !important; color:#0b7044 !important; }
+        .st-key-wizard_nav_prev button p, .st-key-wizard_nav_next button p { color:#0b7044 !important; opacity:1 !important; visibility:visible !important; font-weight:900 !important; margin:0 !important; }
+        .st-key-wizard_nav_prev button p *, .st-key-wizard_nav_next button p * { color:#0b7044 !important; }
+        .st-key-wizard_nav_prev button:hover p, .st-key-wizard_nav_next button:hover p,
+        .st-key-wizard_nav_prev button:hover p *, .st-key-wizard_nav_next button:hover p * { color:white !important; }
+        .st-key-wizard_nav_prev button:not(:hover), .st-key-wizard_nav_next button:not(:hover) { color:#0b7044 !important; }
+        .st-key-wizard_nav_prev button:not(:hover) p, .st-key-wizard_nav_next button:not(:hover) p { color:#0b7044 !important; }
+        .st-key-wizard_nav_prev button:not(:hover) p *, .st-key-wizard_nav_next button:not(:hover) p * { color:#0b7044 !important; }
+        @media (max-width: 700px) {
+          .st-key-wizard_nav_prev { left:.45rem !important; } .st-key-wizard_nav_next { right:.45rem !important; }
+          .st-key-wizard_nav_prev, .st-key-wizard_nav_next, .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button { width:46px !important; }
+          .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button { height:46px !important;min-height:46px !important; }
+        }</style>
+        """)
+        nav_prev, nav_next = st.columns(2)
+        with nav_prev:
+            if st.button("←", key="wizard_nav_prev", disabled=slide <= 1, help="Eine Slide zurück"):
+                move_slide(slide - 1)
+        with nav_next:
+            if st.button("→", key="wizard_nav_next", disabled=slide >= 5, help="Eine Slide weiter"):
+                move_slide(slide + 1)
+        
+        
+        @st.cache_resource(show_spinner="KI-Modell wird geladen …")
+        def cached_model(model_path: str, model_mtime_ns: int):
+            return load_model(model_path)
+        
+        # Slide 1: photo selection
+        if slide == 1:
+            with st.container(border=True, key="upload_panel"):
+                render_editor_step("01", "Foto hochladen", "Wähle ein Bild deines Ortes aus oder nimm direkt ein Foto auf.")
+                image_source = st.radio("Bildquelle", ["Datei hochladen", "Foto aufnehmen"], horizontal=True, key=f"new_editor_source_{st.session_state.get('wizard_reset_n',0)}")
+                uploaded = st.file_uploader("Foto auswählen", type=["png","jpg","jpeg","webp"], key=f"new_editor_upload_{st.session_state.get('wizard_reset_n',0)}") if image_source=="Datei hochladen" else st.camera_input("Foto aufnehmen", key=f"new_editor_camera_{st.session_state.get('wizard_reset_n',0)}")
+                if uploaded:
+                    st.image(uploaded, caption="Ausgewähltes Foto", use_container_width=True)
+            if uploaded is not None:
+                st.session_state["wizard_upload_bytes"] = uploaded.getvalue()
+                st.session_state["wizard_upload_name"] = getattr(uploaded, "name", "foto")
+                if st.button("Weiter zum Ort", use_container_width=True):
+                    st.session_state["editor_slide"]=2
                     st.rerun()
-    if st.button("Zurück zur Analyse",use_container_width=True): move_slide(4)
-back_col,_=st.columns([1,2])
-if back_col.button("Zurück zum Zeichnen",use_container_width=True): move_slide(3)
+            else:
+                st.caption("Wähle zunächst ein Foto, um fortzufahren.")
+            st.stop()
+        
+        uploaded = st.session_state.get("wizard_upload_bytes")
+        # Use a persisted byte copy, independent of the uploader widget state across reruns.
+        if uploaded is None:
+            st.warning("Bitte zuerst auf Schritt 1 ein Foto auswählen.")
+            if st.button("Zurück zu Foto", use_container_width=True): move_slide(1)
+            st.stop()
+        
+        try:
+            original_image = ImageOps.exif_transpose(Image.open(BytesIO(uploaded))).convert("RGB")
+        except (UnidentifiedImageError, OSError, ValueError) as exc:
+            st.error(f"Das Bild konnte nicht geöffnet werden. ({exc})")
+            if st.button("Foto neu auswählen"): move_slide(1)
+            st.stop()
+        
+        # Prepare the canvas image consistently for drawing and the later analysis slide.
+        canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
+        original_array = np.asarray(canvas_image)
+        
+        # Slide 3: drawing
+        if slide == 2:
+            with st.container(border=True, key="drawing_panel"):
+                render_editor_step("02", "Deine Idee einzeichnen", "Markiere die Ergänzungen direkt im Foto.")
+                tool = st.selectbox("Zeichenmodus", ["Freihand","Rechteck","Kreis","Auswählen und anpassen"], key="new_editor_tool")
+                tool_map={"Freihand":"freedraw","Rechteck":"rect","Kreis":"circle","Auswählen und anpassen":"transform"}
+                control_col,color_col=st.columns([1,2])
+                stroke=control_col.slider("Strichbreite",2,40,8,key="new_editor_stroke")
+                color=color_col.color_picker("Zeichenfarbe","#e53935",key="new_editor_color")
+                if st.button("Zeichnung zurücksetzen",key="new_editor_reset"):
+                    st.session_state["new_editor_reset_n"]=st.session_state.get("new_editor_reset_n",0)+1
+                    st.rerun()
+                canvas_key=sha256(uploaded).hexdigest()[:16]
+                canvas_result=photo_canvas(background_image=canvas_image,fill_color="rgba(0,0,0,0)",stroke_width=stroke,stroke_color=color,update_streamlit=True,height=canvas_height,width=canvas_width,drawing_mode=tool_map[tool],key=f"city_canvas_{canvas_key}_{st.session_state.get('new_editor_reset_n',0)}")
+            if canvas_result.image_data is not None:
+                canvas_rgba=np.asarray(canvas_result.image_data,dtype=np.uint8)
+                try:
+                    composite=composite_canvas(original_array,canvas_rgba)
+                    boxes=find_drawings(original_array,composite)
+                    st.session_state["wizard_canvas_rgba"]=canvas_rgba
+                    st.session_state["wizard_composite"]=composite
+                    st.session_state["wizard_boxes"]=boxes
+                except (ValueError,cv2.error) as exc: st.error(f"Zeichnung konnte nicht verarbeitet werden: {exc}")
+            back_col,next_col=st.columns(2)
+            if back_col.button("Zurück zum Foto",use_container_width=True): move_slide(1)
+            if next_col.button("Weiter zu den Details",use_container_width=True):
+                if not st.session_state.get("wizard_boxes"): st.error("Bitte zeichne mindestens eine Ergänzung ein.")
+                else: move_slide(3)
+            st.stop()
+        
+        # Slide 3: project details
+        if slide == 3:
+            # Initialize widget keys only before the widgets are instantiated.
+            if "wizard_location_input" not in st.session_state:
+                st.session_state["wizard_location_input"] = st.session_state.get("wizard_location", "")
+            if "wizard_date_input" not in st.session_state:
+                st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
+            with st.container(border=True, key="upload_panel"):
+                render_editor_step("03", "Ort und Details", "Gib die genaue Adresse oder einen möglichst präzisen Ort an, damit dein Projekt auf der Stadtkarte erscheint.")
+                location_input = st.text_input("Genauer Ort (Straße, Hausnummer und Stadt)", placeholder="Zum Beispiel: Musterstraße 1, Lübeck", help="Eine möglichst genaue Adresse hilft dabei, dein Projekt auf der Stadtkarte zu markieren.", max_chars=120, key="wizard_location_input")
+                date_input = st.date_input("Datum", key="wizard_date_input")
+                st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
+                back_col, next_col = st.columns(2)
+                if back_col.button("Zurück zur Zeichnung", use_container_width=True): move_slide(2)
+                if next_col.button("Weiter zur Analyse", use_container_width=True):
+                    location_to_save = str(st.session_state.get("wizard_location_input", "")).strip()
+                    if not location_to_save:
+                        st.error("Bitte gib einen Ortsnamen ein.")
+                    else:
+                        # Copy widget values into non-widget keys before switching slides.
+                        st.session_state["wizard_location"] = location_to_save
+                        st.session_state["wizard_date"] = st.session_state.get("wizard_date_input", datetime.now().date())
+                        st.session_state["editor_slide"] = 4
+                        st.rerun()
+            st.stop()
+        
+        location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
+        project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
+        
+        # Slide 4: analysis and publishing
+        canvas_rgba=st.session_state.get("wizard_canvas_rgba")
+        composite=st.session_state.get("wizard_composite")
+        boxes=st.session_state.get("wizard_boxes",[])
+        if canvas_rgba is None or composite is None or not boxes:
+            st.info("Bitte erst auf Schritt 3 zeichnen.")
+            if st.button("Zur Zeichenfläche"): move_slide(2)
+            st.stop()
+        with st.container(border=True,key="comparison_panel"):
+            render_editor_step("04","KI-Auswertung","Deine eingezeichneten Bereiche werden klassifiziert.")
+            original_col,edited_col=st.columns(2)
+            original_col.image(canvas_image,caption="Vorher · Original",use_container_width=True)
+            edited_col.image(composite,caption="Nachher · Entwurf",use_container_width=True)
+        
+        try:
+            if not MODEL_PATH.is_file() or not LABELS_PATH.is_file(): raise FileNotFoundError("Modelldatei oder Labels fehlen.")
+            labels=read_labels(LABELS_PATH)
+            model=cached_model(str(MODEL_PATH),MODEL_PATH.stat().st_mtime_ns)
+            output_shape=model.output_shape[0] if isinstance(model.output_shape,list) else model.output_shape
+            if output_shape[-1]!=len(EXPECTED_CLASSES): raise ValueError("Das Modell muss vier Ausgabeklassen besitzen.")
+        except Exception as exc:
+            st.error(f"Die KI-Auswertung kann nicht geladen werden: {exc}")
+            st.stop()
+        
+        results=[]; failures=[]
+        scale_x=original_image.width/canvas_width; scale_y=original_image.height/canvas_height
+        for number,(x,y,width,height) in enumerate(boxes,start=1):
+            try:
+                classification_image=white_background_crop(canvas_rgba,(x,y,width,height))
+                label,confidence=classify_crop(model,classification_image,labels)
+                results.append({"number":number,"label":label,"confidence":confidence,"position":f"x {round(x*scale_x)}, y {round(y*scale_y)} px","size":f"{round(width*scale_x)} × {round(height*scale_y)} px","box":(x,y,width,height),"classification_image":classification_image})
+            except Exception as exc: failures.append(f"Bereich {number}: {exc}")
+        annotated=annotate_regions(composite,results)
+        counts=Counter(item["label"] for item in results)
+        if slide == 4:
+            with st.container(border=True,key="results_panel"):
+                annotated_col,count_col=st.columns([1.5,1])
+                annotated_col.image(annotated,caption="KI-erkannt",use_container_width=True)
+                with count_col:
+                    st.markdown("#### Anzahl je Kategorie")
+                    for name in EXPECTED_CLASSES: st.metric(name,counts.get(name,0))
+                    for item in results:
+                        st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
+                        st.caption(f'{item["position"]} · {item["size"]}')
+                if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
+                st.caption("Die KI klassifiziert die markierten Bereiche einzeln auf weißem Hintergrund.")
+            if st.button("Weiter zur Projektbeschreibung", use_container_width=True): move_slide(5)
+            st.stop()
+        
+        # Slide 5: description and publishing
+        if slide == 5:
+            with st.container(border=True,key="proposal_panel"):
+                render_editor_step("05","Projektbeschreibung und Einreichung","Überprüfe den Vorschlag, gib ihm einen Titel und teile ihn.")
+                if results:
+                    try: suggested_title,suggested_description=describe_project(dict(counts))
+                    except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
+                    detail=", ".join(f"{count} × {label}" for label,count in counts.items())
+                    # Defensive fallback: read the visible widget value as well as the saved value.
+                    location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
+                    project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
+                    if location_name and not st.session_state.get("wizard_location"):
+                        st.session_state["wizard_location"] = location_name
+                    generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
+                    st.markdown("**Beschreibung**"); st.write(generated_description)
+                    count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
+                    with st.form(f"submit_project_{count_signature}"):
+                        project_title=st.text_input("Projekttitel",value=suggested_title,key=f"new_editor_title_{count_signature}")
+                        submitted=st.form_submit_button("Projekt einreichen")
+                    if submitted:
+                        try:
+                            if not location_name: raise ValueError("Bitte gib den Ortsnamen ein.")
+                            save_project(title=project_title,description=generated_description,counts=dict(counts),items=results,original=original_image,edited=composite,annotated=annotated,database=PROJECTS_DB,location=location_name,city=st.session_state.get("account_city", ""),author=st.session_state.get("account_username", ""))
+                        except (OSError,ValueError) as exc: st.error(f"Projekt konnte nicht gespeichert werden: {exc}")
+                        except Exception as exc: st.error(f"Datenbankfehler beim Speichern: {exc}")
+                        else:
+                            st.success("Dein Vorschlag wurde gespeichert! Du kannst direkt ein weiteres Projekt erstellen.")
+                            # Reset wizard data and bump uploader widget keys for a fresh project.
+                            st.session_state["wizard_reset_n"] = st.session_state.get("wizard_reset_n", 0) + 1
+                            for state_key in ("wizard_upload_bytes", "wizard_upload_name", "wizard_canvas_rgba", "wizard_composite", "wizard_boxes", "wizard_location", "wizard_date"):
+                                st.session_state.pop(state_key, None)
+                            st.session_state["editor_slide"] = 1
+                            st.rerun()
+            if st.button("Zurück zur Analyse",use_container_width=True): move_slide(4)
+        back_col,_=st.columns([1,2])
+        if back_col.button("Zurück zum Zeichnen",use_container_width=True): move_slide(3)
+        
+    project_creation_dialog()
