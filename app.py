@@ -348,6 +348,51 @@ st.html("""
 st.caption(f"Schritt {slide} von 5")
 st.html('<div class="wizard-dots">'+''.join(f'<span class="wizard-dot {"active" if i==slide else "done" if i<slide else ""}"></span>' for i in range(1,6))+'</div>')
 
+# Floating circular wizard navigation arrows
+st.markdown("""
+<style>
+.st-key-wizard_nav_prev, .st-key-wizard_nav_next {
+  position: fixed !important;
+  top: 50vh !important;
+  transform: translateY(-50%) !important;
+  z-index: 9999 !important;
+  width: 58px !important;
+}
+.st-key-wizard_nav_prev { left: 1.15rem !important; }
+.st-key-wizard_nav_next { right: 1.15rem !important; }
+.st-key-wizard_nav_prev button, .st-key-wizard_nav_next button {
+  width: 58px !important; height: 58px !important; min-height:58px !important;
+  border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
+  background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
+  color: #0b7044 !important; font-size: 1.55rem !important; font-weight:700 !important;
+  box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transition: all .2s ease !important;
+}
+.st-key-wizard_nav_prev button:hover, .st-key-wizard_nav_next button:hover {
+  transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
+  box-shadow:0 12px 30px rgba(8,78,48,.28) !important;
+}
+.st-key-wizard_nav_prev button:disabled, .st-key-wizard_nav_next button:disabled {
+  opacity:.30 !important; cursor:not-allowed !important;
+}
+@media (max-width: 700px) {
+  .st-key-wizard_nav_prev { left:.45rem !important; }
+  .st-key-wizard_nav_next { right:.45rem !important; }
+  .st-key-wizard_nav_prev, .st-key-wizard_nav_next, 
+  .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button { width:46px !important; }
+  .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button {height:46px !important;min-height:46px !important;}
+}
+</style>
+""")
+nav_prev, nav_next = st.columns(2)
+with nav_prev:
+    if st.button("←", key="wizard_nav_prev", disabled=slide <= 1, help="Eine Slide zurück"):
+        move_slide(slide - 1)
+with nav_next:
+    if st.button("→", key="wizard_nav_next", disabled=slide >= 5, help="Eine Slide weiter"):
+        move_slide(slide + 1)
+
+
 @st.cache_resource(show_spinner="KI-Modell wird geladen …")
 def cached_model(model_path: str, model_mtime_ns: int):
     return load_model(model_path)
