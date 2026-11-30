@@ -364,22 +364,40 @@ if selected_page == "Profil":
     city = st.session_state.get("account_city", "")
     photo = get_profile_photo(username)
     render_page_header("MEIN BEREICH", "Dein Profil", "Verwalte deine Angaben und gestalte deinen persönlichen Auftritt.")
+
+    @st.dialog("Profilbild ändern", width="small")
+    def profile_photo_dialog():
+        st.html("<div class='profile-dialog-intro'>Gestalte dein Stadt-Konto mit einem neuen Bild. Wähle ein Foto, das dich repräsentiert.</div>")
+        dialog_upload = st.file_uploader("Neues Profilbild", type=["png", "jpg", "jpeg"], key="profile_dialog_upload")
+        save_col, cancel_col = st.columns(2)
+        if save_col.button("Bild speichern", key="profile_dialog_save", use_container_width=True, disabled=dialog_upload is None):
+            try:
+                profile_image = Image.open(dialog_upload).convert("RGB")
+                profile_image.thumbnail((600, 600))
+                buf = BytesIO()
+                profile_image.save(buf, format="JPEG", quality=88)
+                save_profile_photo(username, buf.getvalue())
+                st.success("Profilbild gespeichert.")
+                st.rerun()
+            except Exception:
+                st.error("Das Bild konnte nicht verarbeitet werden.")
+        if cancel_col.button("Abbrechen", key="profile_dialog_cancel", use_container_width=True):
+            st.rerun()
+
     with st.container(key="profile_hero_card"):
         avatar_col, identity_col = st.columns([1, 2.2], vertical_alignment="center")
         with avatar_col:
             with st.container(key="profile_avatar_panel"):
                 if photo:
                     st.image(photo, width=220)
-                    if st.button("Profilbild ändern", key="profile_avatar_change", use_container_width=True):
-                        st.session_state["profile_upload_open"] = True
                 else:
-                    if st.button("MS", key="profile_avatar_trigger", help="Klicken, um ein Profilbild auszuwählen", use_container_width=True):
-                        st.session_state["profile_upload_open"] = True
+                    st.markdown("<div class='profile-avatar-placeholder'>MS</div>", unsafe_allow_html=True)
+                if st.button("Profilbild ändern", key="profile_avatar_change", use_container_width=True):
+                    profile_photo_dialog()
         with identity_col:
             st.html("<div class='profile-kicker'>DEIN STADT-KONTO</div>")
             st.markdown(f"<div class='profile-display-name'>{escape(username)}</div>", unsafe_allow_html=True)
             st.html("<div class='profile-status-pill'>Mit deiner Stadt verbunden</div>")
-            st.markdown("<div class='profile-attributes'>", unsafe_allow_html=True)
             attribute_name_col, attribute_city_col = st.columns(2)
             with attribute_name_col:
                 st.html("<div class='profile-attribute-label'>BENUTZERNAME</div>")
@@ -388,26 +406,6 @@ if selected_page == "Profil":
                 st.html("<div class='profile-attribute-label'>WOHNSTADT</div>")
                 st.markdown(f"<div class='profile-attribute-value'>{escape(city)}</div>", unsafe_allow_html=True)
             st.caption("Dein Profil ist der Ausgangspunkt für deine Ideen in der Stadt.")
-    with st.container(border=True, key="profile_photo_card"):
-        st.html("<div class='profile-card-label'>PROFILBILD</div>")
-        st.write("Wähle ein Bild, das auf deinem Profil angezeigt wird.")
-        uploaded_profile = st.file_uploader("Bild auswählen", type=["png","jpg","jpeg"], key="profile_photo_upload") if st.session_state.get("profile_upload_open", False) else None
-        if not st.session_state.get("profile_upload_open", False):
-            if st.button("Bild auswählen", key="profile_upload_open_button"):
-                st.session_state["profile_upload_open"] = True
-                st.rerun()
-        if uploaded_profile:
-            try:
-                profile_image = Image.open(uploaded_profile).convert("RGB")
-                profile_image.thumbnail((600,600))
-                buf = BytesIO()
-                profile_image.save(buf,format="JPEG",quality=88)
-                save_profile_photo(username,buf.getvalue())
-                st.session_state["profile_upload_open"] = False
-                st.success("Profilbild gespeichert.")
-                st.rerun()
-            except Exception:
-                st.error("Das Bild konnte nicht verarbeitet werden.")
     st.stop()
 
 if selected_page == "Stadtkarte":
