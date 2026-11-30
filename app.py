@@ -191,12 +191,11 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                       </div>
                       <div class="project-card-copy">
                         <p>{escape(description_preview)}</p>
-                        <span class="project-card-link">Projekt ansehen <b>→</b></span>
                       </div>
                     </div>
                 """
                 column.html(card_html)
-                if column.button("Projekt ansehen", key="open_project_" + project["id"], use_container_width=True):
+                if column.button(" ", key="open_project_" + project["id"], use_container_width=True):
                     st.query_params["projekt"] = project["id"]
                     st.rerun()
 
