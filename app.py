@@ -544,15 +544,9 @@ if selected_page == "Stadtkarte":
                     unmapped.append(project)
 
         if mapped:
-            import folium
-            from streamlit_folium import st_folium
-            project_map = folium.Map(location=city_coordinates or (mapped[0]["latitude"], mapped[0]["longitude"]), zoom_start=14, control_scale=True, tiles="CartoDB positron")
-            for marker in mapped:
-                folium.CircleMarker(location=[marker["latitude"], marker["longitude"]], radius=11, color="#ffffff", fill=True, fill_color=marker["color"], fill_opacity=0.98, weight=4, tooltip=f'{marker["Projekt"]} · {marker["Kategorie"]}', popup=f'<b>{escape(marker["Projekt"])}</b><br>{escape(marker["Ort"])}<br>{escape(marker["Kategorie"])}').add_to(project_map)
-            project_map.get_root().html.add_child(folium.Element("<style>.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 10px 30px rgba(8,78,48,.20);border:1px solid #d5e8dc}.leaflet-popup-content{font-family:sans-serif;color:#183d2d;margin:14px 18px}.leaflet-tooltip{border-radius:12px;border:1px solid #d5e8dc;background:#f8fbf9;color:#164b32;font-weight:700;padding:8px 12px;box-shadow:0 5px 16px rgba(8,78,48,.15)}</style>"))
-            if len(mapped) > 1:
-                project_map.fit_bounds([[m["latitude"], m["longitude"]] for m in mapped], padding=(35, 35), max_zoom=15)
-            st_folium(project_map, use_container_width=True, height=540, key="city_project_folium_map")
+            # Native Streamlit map avoids API-key requirements.
+            map_data = pd.DataFrame(mapped)
+            st.map(map_data, latitude="latitude", longitude="longitude", color="color", size=180, zoom=14, use_container_width=True)
             st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
         else:
             st.info("Es konnten keine Projektorte geortet werden. Bitte gib im Projekt eine Straße, einen Platz oder eine Hausnummer an.")
