@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import datetime
 from base64 import b64encode
 from hashlib import sha256
+from io import BytesIO
 from html import escape
 import json
 from pathlib import Path
@@ -360,6 +361,8 @@ if slide == 1:
         if uploaded:
             st.image(uploaded, caption="Ausgewähltes Foto", use_container_width=True)
     if uploaded is not None:
+        st.session_state["wizard_upload_bytes"] = uploaded.getvalue()
+        st.session_state["wizard_upload_name"] = getattr(uploaded, "name", "foto")
         if st.button("Weiter zum Ort", use_container_width=True):
             st.session_state["editor_slide"]=2
             st.rerun()
@@ -367,17 +370,15 @@ if slide == 1:
         st.caption("Wähle zunächst ein Foto, um fortzufahren.")
     st.stop()
 
-uploaded = st.session_state.get("new_editor_upload")
-# Camera capture is a separate widget value; when selected, Streamlit stores its widget value.
-if uploaded is None:
-    uploaded = st.session_state.get("new_editor_camera")
+uploaded = st.session_state.get("wizard_upload_bytes")
+# Use a persisted byte copy, independent of the uploader widget state across reruns.
 if uploaded is None:
     st.warning("Bitte zuerst auf Schritt 1 ein Foto auswählen.")
     if st.button("Zurück zu Foto", use_container_width=True): move_slide(1)
     st.stop()
 
 try:
-    original_image = ImageOps.exif_transpose(Image.open(uploaded)).convert("RGB")
+    original_image = ImageOps.exif_transpose(Image.open(BytesIO(uploaded))).convert("RGB")
 except (UnidentifiedImageError, OSError, ValueError) as exc:
     st.error(f"Das Bild konnte nicht geöffnet werden. ({exc})")
     if st.button("Foto neu auswählen"): move_slide(1)
