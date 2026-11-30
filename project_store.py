@@ -378,3 +378,23 @@ def load_comments(project_id: str, database: Path = PROJECTS_DB) -> list[dict]:
     finally:
         connection.close()
     return [dict(row) for row in rows]
+
+
+def delete_project(project_id: str, author: str, database: Path = PROJECTS_DB) -> bool:
+    """Delete a project only when its saved author matches the signed-in user."""
+    clean_author = author.strip().lower()
+    connection = _connect(database)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute("SELECT author FROM projects WHERE id = ?", (project_id,)).fetchone()
+        if row is None or str(row["author"] or "").strip().lower() != clean_author:
+            connection.rollback()
+            return False
+        connection.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        connection.commit()
+        return True
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
