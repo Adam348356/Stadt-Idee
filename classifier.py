@@ -28,23 +28,31 @@ def read_labels(path: Path) -> list[str]:
 
 
 def load_model(model_path: str):
-    """Load the supplied H5 model without compiling its training configuration."""
-    from keras.layers import DepthwiseConv2D
-    from keras.models import load_model as keras_load_model
+    """Load a Teachable Machine H5 model with Keras 3 nested-model compatibility.
 
-    class CompatibleDepthwiseConv2D(DepthwiseConv2D):
-        """Ignore the redundant groups=1 field written by newer Keras versions."""
+    The exported model in this project contains nested Sequential/Functional
+    models. Keras 3's legacy H5 loader can misread a one-output Functional model
+    as multiple input tensors. The teachable-machine compatibility loader
+    reconstructs that legacy structure and restores its saved layer weights.
+    """
+    from teachable_machine import TeachableMachine
 
-        def __init__(self, *args, groups: int = 1, **kwargs):
-            if groups != 1:
-                raise ValueError("Das vorhandene Modell verwendet einen nicht unterstützten Gruppenwert.")
-            super().__init__(*args, **kwargs)
+    model_file = Path(model_path)
+    labels_file = model_file.with_name("labels.txt")
+    if not model_file.is_file():
+        raise FileNotFoundError(f"Modelldatei nicht gefunden: {model_file}")
+    if not labels_file.is_file():
+        raise FileNotFoundError(f"Model-Labels nicht gefunden: {labels_file}")
 
-    return keras_load_model(
-        model_path,
-        compile=False,
-        custom_objects={"DepthwiseConv2D": CompatibleDepthwiseConv2D},
+    compatible_model = TeachableMachine(
+        model_path=str(model_file),
+        labels_file_path=str(labels_file),
+        model_type="h5",
     )
+    # TeachableMachine exposes inference through classify_image; this app uses
+    # its own crop preprocessing and confidence handling, so reuse the
+    # reconstructed Keras model while keeping that existing pipeline intact.
+    return compatible_model._model
 
 
 def classify_crop(model, crop_rgb: np.ndarray, labels: list[str]) -> tuple[str, float]:
