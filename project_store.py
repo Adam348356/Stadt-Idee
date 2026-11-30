@@ -403,16 +403,18 @@ def delete_project(project_id: str, author: str, database: Path = PROJECTS_DB) -
 # AI evaluation feedback storage (kept separate from public projects)
 AI_FEEDBACK_DB = PROJECTS_DB.with_name("ai_feedback.sqlite3")
 
-def save_ai_feedback(*, original_label: str, corrected_label: str, confidence: float, reason: str, username: str, database: Path = AI_FEEDBACK_DB) -> None:
-    import sqlite3
+def save_ai_feedback(*, original_label: str, corrected_label: str, confidence: float, reason: str, username: str, image_hash: str = "", database: Path = AI_FEEDBACK_DB) -> None:
     connection = sqlite3.connect(database)
     try:
         connection.execute("""CREATE TABLE IF NOT EXISTS ai_feedback (
             id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             original_label TEXT NOT NULL, corrected_label TEXT NOT NULL, confidence REAL NOT NULL,
-            reason TEXT, username TEXT)""")
-        connection.execute("INSERT INTO ai_feedback (original_label, corrected_label, confidence, reason, username) VALUES (?, ?, ?, ?, ?)",
-            (original_label, corrected_label, float(confidence), reason.strip(), username))
+            reason TEXT, username TEXT, image_hash TEXT NOT NULL DEFAULT '')""")
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(ai_feedback)")}
+        if "image_hash" not in columns:
+            connection.execute("ALTER TABLE ai_feedback ADD COLUMN image_hash TEXT NOT NULL DEFAULT ''")
+        connection.execute("INSERT INTO ai_feedback (original_label, corrected_label, confidence, reason, username, image_hash) VALUES (?, ?, ?, ?, ?, ?)",
+            (original_label, corrected_label, float(confidence), reason.strip(), username, image_hash))
         connection.commit()
     finally: connection.close()
 
@@ -426,4 +428,15 @@ def get_ai_feedback_summary(database: Path = AI_FEEDBACK_DB):
             original_label TEXT NOT NULL, corrected_label TEXT NOT NULL, confidence REAL NOT NULL,
             reason TEXT, username TEXT)""")
         return connection.execute("SELECT original_label, corrected_label, confidence, reason, created_at FROM ai_feedback ORDER BY id DESC").fetchall()
+    finally: connection.close()
+
+
+def get_ai_feedback_for_image(image_hash: str, database: Path = AI_FEEDBACK_DB):
+    if not database.exists() or not image_hash: return None
+    connection = sqlite3.connect(database)
+    try:
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(ai_feedback)")}
+        if "image_hash" not in columns: return None
+        row = connection.execute("SELECT corrected_label FROM ai_feedback WHERE image_hash = ? ORDER BY id DESC LIMIT 1", (image_hash,)).fetchone()
+        return row[0] if row else None
     finally: connection.close()
