@@ -314,223 +314,120 @@ if selected_page == "Start":
     show_start_page(voter_id)
     st.stop()
 
-if st.query_params.get("projekt"):
-    st.query_params.pop("projekt", None)
-
-render_page_header(
-    "EIGENE PROJEKTE",
-    "Neuen Vorschlag gestalten.",
-    "Lade einen Ort hoch, zeichne deine Ergänzungen ein und prüfe den Vorher-Nachher-Effekt.",
-    "🔎",
-)
-
+# Completely rebuilt proposal editor. The homepage above remains unchanged.
+st.title("🌱 Eigene Projekte")
+st.write("Lade ein Foto eines öffentlichen Ortes hoch, zeichne deine Idee ein und lass sie auswerten.")
 
 @st.cache_resource(show_spinner="KI-Modell wird geladen …")
 def cached_model(model_path: str, model_mtime_ns: int):
-    # Include the file timestamp so replacing the H5 invalidates Streamlit's model cache.
     return load_model(model_path)
 
-
-with st.container(border=True, key="upload_panel"):
-    render_editor_step("01", "Foto und Ort", "Lade ein Bild hoch und gib an, wo sich der Platz befindet.")
-    image_source = st.radio(
-        "Bildquelle",
-        ["Datei hochladen", "Foto aufnehmen"],
-        horizontal=True,
-        key="image_source",
-    )
-    if image_source == "Datei hochladen":
-        uploaded = st.file_uploader("Foto auswählen", type=["png", "jpg", "jpeg", "webp"])
-    else:
-        uploaded = st.camera_input(
-            "Foto aufnehmen",
-            help="Erlaube den Kamerazugriff im Browser und nimm direkt ein Foto auf.",
-        )
-
-    if uploaded is not None:
-        upload_signature = sha256(uploaded.getvalue()).hexdigest()[:12]
-        location_key = f"project_location_{upload_signature}"
-        location_name = st.text_input(
-            "Ortsname (erforderlich)",
-            placeholder="Zum Beispiel: Marktplatz Mainz",
-            help="Der Ortsname wird in der Projektübersicht zur Suche verwendet.",
-            max_chars=120,
-            key=location_key,
-        )
-    elif image_source == "Datei hochladen":
-        st.caption("Unterstützte Formate: PNG, JPG und WEBP.")
-    else:
-        st.caption("Sobald du ein Foto aufgenommen hast, kannst du es mit dem Ortsnamen versehen und bearbeiten.")
-
+st.subheader("1 · Foto und Ort")
+image_source = st.radio("Wie möchtest du dein Bild hinzufügen?", ["Bild hochladen", "Foto aufnehmen"], horizontal=True, key="new_editor_source")
+uploaded = st.file_uploader("Foto auswählen", type=["png", "jpg", "jpeg", "webp"], key="new_editor_upload") if image_source == "Bild hochladen" else st.camera_input("Foto aufnehmen", key="new_editor_camera")
+location_name = st.text_input("Wo ist dieser Ort?", placeholder="Zum Beispiel: Stadtpark, Spielplatz oder Straßenname", max_chars=120, key="new_editor_location")
 if uploaded is None:
+    st.info("Wähle zuerst ein Foto aus oder nimm eines auf.")
     st.stop()
-
+if not location_name.strip():
+    st.info("Bitte gib den Ort an.")
 try:
     original_image = ImageOps.exif_transpose(Image.open(uploaded)).convert("RGB")
-except (UnidentifiedImageError, OSError, ValueError) as exc:
-    st.error(f"Das Bild konnte nicht geöffnet werden. Bitte wähle eine gültige PNG-, JPG- oder WEBP-Datei. ({exc})")
+except (UnidentifiedImageError, OSError, ValueError):
+    st.error("Die Datei konnte nicht als Bild gelesen werden.")
     st.stop()
 
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
 original_array = np.asarray(canvas_image)
-with st.container(border=True, key="drawing_panel"):
-    render_editor_step("02", "Entwurf auf dem Foto", "Nutze die Zeichenfläche, um deine Idee direkt im Bild zu markieren. Du kannst Farbe und Strichbreite jederzeit ändern.")
-    tool = st.selectbox("Zeichenmodus", ["Freihand", "Rechteck", "Kreis", "Auswählen und anpassen"], index=0)
-    tool_map = {
-        "Freihand": "freedraw",
-        "Rechteck": "rect",
-        "Kreis": "circle",
-        "Auswählen und anpassen": "transform",
-    }
-    control_col, color_col = st.columns([1, 2])
-    with control_col:
-        stroke = st.slider("Strichbreite", 2, 40, 8)
-    with color_col:
-        color = st.color_picker("Zeichenfarbe", "#e53935")
-
-    if st.button("Zeichnung zurücksetzen"):
-        st.session_state["canvas_reset"] = st.session_state.get("canvas_reset", 0) + 1
-
-    canvas_key = sha256(uploaded.getvalue()).hexdigest()[:16]
-    canvas_result = photo_canvas(
-        background_image=canvas_image,
-        fill_color="rgba(0, 0, 0, 0)",
-        stroke_width=stroke,
-        stroke_color=color,
-        update_streamlit=True,
-        height=canvas_height,
-        width=canvas_width,
-        drawing_mode=tool_map[tool],
-        key=f"city_canvas_{canvas_key}_{st.session_state.get('canvas_reset', 0)}",
-    )
-
+st.subheader("2 · Deine Idee zeichnen")
+st.caption("Markiere neue Dinge deutlich im Bild. Du kannst Farbe, Strichbreite und Werkzeug einstellen.")
+tool_label = st.selectbox("Werkzeug", ["Freihand", "Rechteck", "Kreis"], key="new_editor_tool")
+tool_map = {"Freihand":"freedraw", "Rechteck":"rect", "Kreis":"circle"}
+col1, col2 = st.columns(2)
+stroke = col1.slider("Strichbreite", 2, 35, 8, key="new_editor_stroke")
+color = col2.color_picker("Farbe", "#e53935", key="new_editor_color")
+if st.button("Zeichnung löschen", key="new_editor_reset"):
+    st.session_state["new_editor_reset_n"] = st.session_state.get("new_editor_reset_n", 0) + 1
+    st.rerun()
+canvas_result = photo_canvas(
+    background_image=canvas_image, fill_color="rgba(0,0,0,0)",
+    stroke_width=stroke, stroke_color=color, update_streamlit=True,
+    height=canvas_height, width=canvas_width, drawing_mode=tool_map[tool_label],
+    key=f"rebuilt_canvas_{sha256(uploaded.getvalue()).hexdigest()[:14]}_{st.session_state.get('new_editor_reset_n',0)}",
+)
 if canvas_result.image_data is None:
-    st.info("Zeichne oben eine oder mehrere Ideen ein.")
     st.stop()
-
 canvas_rgba = np.asarray(canvas_result.image_data, dtype=np.uint8)
 try:
     composite = composite_canvas(original_array, canvas_rgba)
     boxes = find_drawings(original_array, composite)
 except (ValueError, cv2.error) as exc:
-    st.error(f"Die Zeichnung konnte nicht ausgewertet werden: {exc}")
+    st.error(f"Zeichnung konnte nicht verarbeitet werden: {exc}")
     st.stop()
-
 if not boxes:
-    st.info("Es wurden noch keine sichtbaren Zeichnungen erkannt. Zeichne mit einer kontrastierenden Farbe.")
+    st.caption("Zeichne mindestens eine Idee ein, damit die Auswertung starten kann.")
     st.stop()
 
-with st.container(border=True, key="comparison_panel"):
-    render_editor_step("03", "Dein Entwurf im Vergleich", "Das Original und deine eingezeichnete Version werden nebeneinander angezeigt.")
-    original_col, edited_col = st.columns(2)
-    original_col.image(canvas_image, caption="Vorher · Originalfoto", use_container_width=True)
-    edited_col.image(composite, caption="Nachher · Deine Idee", use_container_width=True)
+st.subheader("3 · Vorher und Nachher")
+before, after = st.columns(2)
+before.image(canvas_image, caption="Original", use_container_width=True)
+after.image(composite, caption="Dein Entwurf", use_container_width=True)
 
+st.subheader("4 · Erkennung und Beschreibung")
 try:
-    if not MODEL_PATH.is_file():
-        raise FileNotFoundError("Die Modelldatei model/keras_model.h5 fehlt.")
-    if not LABELS_PATH.is_file():
-        raise FileNotFoundError("Die Label-Datei model/labels.txt fehlt.")
+    if not MODEL_PATH.is_file() or not LABELS_PATH.is_file():
+        raise FileNotFoundError("Modelldatei oder labels.txt fehlt im Ordner model.")
     labels = read_labels(LABELS_PATH)
     model = cached_model(str(MODEL_PATH), MODEL_PATH.stat().st_mtime_ns)
-    output_shape = model.output_shape
-    if isinstance(output_shape, list):
-        output_shape = output_shape[0]
+    output_shape = model.output_shape[0] if isinstance(model.output_shape, list) else model.output_shape
     if output_shape[-1] != len(EXPECTED_CLASSES):
-        raise ValueError("Das vorhandene Modell muss genau vier Ausgabeklassen besitzen.")
+        raise ValueError("Das Modell hat nicht die erwartete Anzahl von Klassen.")
 except Exception as exc:
-    st.error(f"Die Klassifikation ist derzeit nicht verfügbar: {exc}")
-    st.caption("Das vorhandene Modell wird aus dem Ordner model geladen. Lege dort keras_model.h5 und labels.txt ab.")
+    st.error(f"Die KI-Auswertung kann nicht geladen werden: {exc}")
     st.stop()
 
-results: list[dict] = []
-failures: list[str] = []
-for number, (x, y, width, height) in enumerate(boxes, start=1):
+results, failures = [], []
+scale_x, scale_y = original_image.width/canvas_width, original_image.height/canvas_height
+for number, (x,y,w,h) in enumerate(boxes, start=1):
     try:
-        classification_image = white_background_crop(canvas_rgba, (x, y, width, height))
-        label, confidence = classify_crop(model, classification_image, labels)
-        scale_x = original_image.width / canvas_width
-        scale_y = original_image.height / canvas_height
-        results.append({
-            "number": number,
-            "label": label,
-            "confidence": confidence,
-            "position": f"x {round(x * scale_x)}, y {round(y * scale_y)} px",
-            "size": f"{round(width * scale_x)} × {round(height * scale_y)} px",
-            "box": (x, y, width, height),
-            "classification_image": classification_image,
-        })
+        crop = white_background_crop(canvas_rgba, (x,y,w,h))
+        label, confidence = classify_crop(model, crop, labels)
+        results.append({"number":number,"label":label,"confidence":confidence,"position":f"x {round(x*scale_x)}, y {round(y*scale_y)} px","size":f"{round(w*scale_x)} × {round(h*scale_y)} px","box":(x,y,w,h),"classification_image":crop})
     except Exception as exc:
         failures.append(f"Bereich {number}: {exc}")
-
-annotated = annotate_regions(composite, results)
 counts = Counter(item["label"] for item in results)
-with st.container(border=True, key="results_panel"):
-    render_editor_step("04", "KI-Auswertung", "Die markierten Bereiche werden einzeln erkannt und einer Kategorie zugeordnet.")
-    annotated_col, count_col = st.columns([1.5, 1])
-    annotated_col.image(annotated, caption="Dein Entwurf mit klassifizierten Bereichen", use_container_width=True)
-
-    with count_col:
-        st.markdown("#### Anzahl je Kategorie")
-        for name in EXPECTED_CLASSES:
-            st.metric(name, counts.get(name, 0))
-        if results:
-            st.markdown("#### Einzelne Bereiche")
-            for item in results:
-                st.image(
-                    item["classification_image"],
-                    caption=f'Weißer KI-Ausschnitt · {item["label"]}',
-                    width=140,
-                )
-                st.write(f'**{item["number"]}. {item["label"]}** · Konfidenz {item["confidence"]:.0%} · {item["position"]} · {item["size"]}')
-        else:
-            st.warning("Es konnten keine Bereiche klassifiziert werden.")
-
-    if failures:
-        st.warning("Einige Bereiche wurden übersprungen: " + "; ".join(failures))
-    st.caption("Die KI klassifiziert jeden Bereich einzeln auf weißem Hintergrund. Das Ortsfoto bleibt im Entwurf sichtbar, wird aber nicht als Klassifikationshintergrund verwendet.")
-
-with st.container(border=True, key="proposal_panel"):
-    render_editor_step("05", "Vorschlag veröffentlichen", "Überprüfe den Vorschlag und teile ihn anschließend mit anderen.")
+annotated = annotate_regions(composite, results)
+st.image(annotated, caption="Erkannte Ergänzungen", use_container_width=True)
+if counts:
+    st.write("**Ergebnis nach Kategorien**")
+    st.columns(len(EXPECTED_CLASSES))
+    for label in EXPECTED_CLASSES:
+        st.metric(label, counts.get(label,0))
     try:
         suggested_title, suggested_description = describe_project(dict(counts))
     except ValueError:
-        st.info("Es gibt noch keine klassifizierten Objekte, aus denen ein Projektvorschlag erstellt werden kann.")
-    else:
-        count_signature = sha256(
-            json.dumps(dict(counts), ensure_ascii=False, sort_keys=True).encode("utf-8")
-        ).hexdigest()[:12]
-        st.caption("Titel und Beschreibung werden aus den erkannten Objekten vorgeschlagen. Den Titel kannst du vor dem Einreichen anpassen.")
-        title_key = f"project_title_{count_signature}"
-        st.markdown("**Vorgeschlagene Beschreibung**")
-        st.write(suggested_description)
-        with st.form(f"submit_project_{count_signature}"):
-            project_title = st.text_input(
-                "Projekttitel",
-                value=suggested_title,
-                key=title_key,
-            )
-            submitted = st.form_submit_button("Projekt einreichen")
-
-        if submitted:
+        suggested_title, suggested_description = "Stadtidee", "Ein Vorschlag zur Verbesserung dieses Ortes."
+    # Add a simple, readable summary based on the model's detections.
+    detail = ", ".join(f"{n} × {label}" for label,n in counts.items())
+    generated_description = f"An diesem Ort ({location_name.strip()}) wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
+    st.markdown("**Automatische Beschreibung**")
+    st.write(generated_description)
+    st.subheader("5 · Vorschlag einreichen")
+    project_title = st.text_input("Titel des Projekts", value=suggested_title, key="new_editor_title")
+    if st.button("Projekt veröffentlichen", type="primary", key="new_editor_submit"):
+        if not location_name.strip():
+            st.error("Bitte gib den Ort an.")
+        elif not results:
+            st.error("Es konnte nichts erkannt werden.")
+        else:
             try:
-                if not location_name.strip():
-                    raise ValueError("Bitte gib den Ortsnamen ein, damit das Projekt in der Übersicht gefunden werden kann.")
-                save_project(
-                    title=st.session_state.get(title_key, project_title),
-                    description=suggested_description,
-                    counts=dict(counts),
-                    items=results,
-                    original=original_image,
-                    edited=composite,
-                    annotated=annotated,
-                    database=PROJECTS_DB,
-                    location=location_name,
-                )
-            except (OSError, ValueError) as exc:
-                st.error(f"Das Projekt konnte nicht gespeichert werden: {exc}")
-            except Exception as exc:
-                st.error(f"Beim Speichern ist ein Datenbankfehler aufgetreten: {exc}")
-            else:
+                save_project(title=project_title, description=generated_description, counts=dict(counts), items=results, original=original_image, edited=composite, annotated=annotated, database=PROJECTS_DB, location=location_name.strip())
+                st.success("Dein Vorschlag wurde gespeichert!")
                 st.session_state["open_projects_after_submit"] = True
                 st.rerun()
+            except Exception as exc:
+                st.error(f"Speichern fehlgeschlagen: {exc}")
+else:
+    st.warning("Die markierten Bereiche konnten nicht klassifiziert werden.")
+if failures:
+    st.caption("Einige Bereiche konnten nicht ausgewertet werden: " + "; ".join(failures))
