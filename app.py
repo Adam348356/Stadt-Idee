@@ -365,9 +365,15 @@ if selected_page == "Profil":
     photo = get_profile_photo(username)
     render_page_header("MEIN BEREICH", "Dein Profil", "Verwalte deine Angaben und gestalte deinen persönlichen Auftritt.")
     with st.container(key="profile_hero_card"):
-        avatar_col, identity_col = st.columns([1, 2.8], vertical_alignment="center")
+        identity_col, avatar_col = st.columns([2.8, 1], vertical_alignment="center")
+        with identity_col:
+            st.html("<div class='profile-kicker'>DEIN STADT-KONTO</div>")
+            st.markdown(f"<div class='profile-display-name>{escape(username)}</div>", unsafe_allow_html=True)
+            st.html("<div class='profile-status-pill'>Mit deiner Stadt verbunden</div>")
+            st.caption("Dein Profil ist der Ausgangspunkt für deine Ideen in der Stadt.")
         with avatar_col:
             with st.container(key="profile_avatar_panel"):
+
                 if photo:
                     st.image(photo, width=220)
                     if st.button("Profilbild ändern", key="profile_avatar_change", use_container_width=True):
@@ -375,11 +381,6 @@ if selected_page == "Profil":
                 else:
                     if st.button("MS", key="profile_avatar_trigger", help="Klicken, um ein Profilbild auszuwählen", use_container_width=True):
                         st.session_state["profile_upload_open"] = True
-        with identity_col:
-            st.html("<div class='profile-kicker'>DEIN STADT-KONTO</div>")
-            st.markdown(f"<div class='profile-display-name>{escape(username)}</div>", unsafe_allow_html=True)
-            st.html("<div class='profile-status-pill'>Mit deiner Stadt verbunden</div>")
-            st.caption("Dein Profil ist der Ausgangspunkt für deine Ideen in der Stadt.")
     info_col, city_col = st.columns(2)
     with info_col:
         with st.container(border=True, key="profile_info_card"):
