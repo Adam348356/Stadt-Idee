@@ -386,26 +386,32 @@ except (UnidentifiedImageError, OSError, ValueError) as exc:
 
 # Slide 2: project details
 if slide == 2:
+    # Initialize widget keys only before the widgets are instantiated.
+    if "wizard_location_input" not in st.session_state:
+        st.session_state["wizard_location_input"] = st.session_state.get("wizard_location", "")
+    if "wizard_date_input" not in st.session_state:
+        st.session_state["wizard_date_input"] = st.session_state.get("wizard_date", datetime.now().date())
     with st.container(border=True, key="upload_panel"):
         render_editor_step("02", "Ort und Details", "Gib dem Entwurf einen Ort und ein Datum.")
-        with st.form("wizard_details_form"):
-            location_input = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input", value=st.session_state.get("wizard_location", ""))
-            date_input = st.date_input("Datum", key="wizard_date_input", value=st.session_state.get("wizard_date", datetime.now().date()))
-            st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
-            details_submitted = st.form_submit_button("Weiter zum Zeichnen", use_container_width=True)
-        back_col, _ = st.columns(2)
+        location_input = st.text_input("Ortsname", placeholder="Zum Beispiel: Marktplatz Mainz", max_chars=120, key="wizard_location_input")
+        date_input = st.date_input("Datum", key="wizard_date_input")
+        st.caption("Das Datum wird in der Projektbeschreibung mitgeführt.")
+        back_col, next_col = st.columns(2)
         if back_col.button("Zurück", use_container_width=True): move_slide(1)
-        if details_submitted:
-            if not location_input.strip():
+        if next_col.button("Weiter zum Zeichnen", use_container_width=True):
+            location_to_save = str(st.session_state.get("wizard_location_input", "")).strip()
+            if not location_to_save:
                 st.error("Bitte gib einen Ortsnamen ein.")
             else:
-                st.session_state["wizard_location"] = location_input.strip()
-                st.session_state["wizard_date"] = date_input
-                move_slide(3)
+                # Copy widget values into non-widget keys before switching slides.
+                st.session_state["wizard_location"] = location_to_save
+                st.session_state["wizard_date"] = st.session_state.get("wizard_date_input", datetime.now().date())
+                st.session_state["editor_slide"] = 3
+                st.rerun()
     st.stop()
 
-location_name = st.session_state.get("wizard_location", "")
-project_date = st.session_state.get("wizard_date") or datetime.now().date()
+location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
+project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
 
 # Prepare the canvas image consistently for drawing and the later analysis slide.
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
@@ -498,8 +504,11 @@ if slide == 5:
             try: suggested_title,suggested_description=describe_project(dict(counts))
             except ValueError: suggested_title="Stadtidee"; suggested_description="Ein Vorschlag zur Verbesserung dieses Ortes."
             detail=", ".join(f"{count} × {label}" for label,count in counts.items())
-            location_name = st.session_state.get("wizard_location", "").strip()
-            project_date = st.session_state.get("wizard_date") or datetime.now().date()
+            # Defensive fallback: read the visible widget value as well as the saved value.
+            location_name = str(st.session_state.get("wizard_location") or st.session_state.get("wizard_location_input") or "").strip()
+            project_date = st.session_state.get("wizard_date") or st.session_state.get("wizard_date_input") or datetime.now().date()
+            if location_name and not st.session_state.get("wizard_location"):
+                st.session_state["wizard_location"] = location_name
             generated_description=f"An diesem Ort ({location_name}) am {project_date.strftime('%d.%m.%Y')} wurden folgende Ergänzungen vorgeschlagen: {detail}. {suggested_description}"
             st.markdown("**Beschreibung**"); st.write(generated_description)
             count_signature=sha256(json.dumps(dict(counts),ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()[:12]
