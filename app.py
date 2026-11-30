@@ -173,14 +173,14 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                 description_preview = project["description"].split(".", 1)[0].strip()
                 # Start previews show the unboxed draft; classification outlines stay in analysis.
                 image_data = b64encode(project["edited_png"]).decode("ascii")
-                project_url = f"?projekt={project['id']}&voter={voter_id}"
+                project_url = f"?projekt={project['id']}"
                 location_label = project["location"] or "Ort nicht angegeben"
                 author_name = project.get("author", "") or "Stadtidee"
                 author_photo = get_profile_photo(author_name) if project.get("author") else None
                 author_data = b64encode(author_photo).decode("ascii") if author_photo else ""
                 avatar_markup = ('<img class="project-post-avatar" src="data:image/jpeg;base64,' + author_data + '" alt="">' if author_data else '<div class="project-post-avatar project-post-avatar-fallback">' + escape(author_name[:1].upper()) + '</div>')
                 card_html = f"""
-                    <a class="city-project-card" href="{project_url}" aria-label="Projekt {escape(project['title'])} öffnen">
+                    <div class="city-project-card">
                       <div class="project-post-frame">{avatar_markup}<span class="project-post-author">{escape(author_name)}</span></div>
                       <div class="project-card-visual">
                         <img src="data:image/png;base64,{image_data}" alt="Entwurf: {escape(project['title'])}">
@@ -193,9 +193,12 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                         <p>{escape(description_preview)}</p>
                         <span class="project-card-link">Projekt ansehen <b>→</b></span>
                       </div>
-                    </a>
+                    </div>
                 """
                 column.html(card_html)
+                if column.button("Projekt ansehen", key="open_project_" + project["id"], use_container_width=True):
+                    st.query_params["projekt"] = project["id"]
+                    st.rerun()
 
 
 def show_project_details(project: dict, voter_id: str) -> None:
