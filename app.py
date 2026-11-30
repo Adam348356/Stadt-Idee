@@ -401,6 +401,8 @@ if slide == 2:
 
 location_name = st.session_state.get("wizard_location","")
 project_date = st.session_state.get("wizard_date")
+if project_date is None:
+    project_date = datetime.now().date()
 
 # Prepare the canvas image consistently for drawing and the later analysis slide.
 canvas_image, canvas_width, canvas_height = prepare_for_canvas(original_image)
