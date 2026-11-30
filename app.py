@@ -299,7 +299,7 @@ elif legacy_navigation == "Idee einreichen":
     st.session_state["main_navigation"] = "Eigene Projekte"
 elif legacy_navigation == "Analyse":
     st.session_state["main_navigation"] = "Eigene Projekte"
-if st.query_params.get("projekt") and "main_navigation" not in st.session_state:
+if st.query_params.get("projekt"):
     st.session_state["main_navigation"] = "Start"
 
 with st.sidebar:
