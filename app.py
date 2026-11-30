@@ -615,9 +615,13 @@ st.html("""
   width: 58px !important; height: 58px !important; min-height:58px !important;
   border-radius: 50% !important; border: 1px solid rgba(15,105,66,.22) !important;
   background: linear-gradient(145deg,#ffffff,#e5f3ea) !important;
-  color: #0b7044 !important; font-size: 1.55rem !important; font-weight:700 !important;
+  color: #ffffff !important; font-size: 1.55rem !important; font-weight:700 !important;
   box-shadow: 0 8px 26px rgba(8,78,48,.20), inset 0 1px 0 rgba(255,255,255,.9) !important;
   transition: all .2s ease !important;
+}
+.st-key-wizard_nav_prev button p, .st-key-wizard_nav_next button p,
+.st-key-wizard_nav_prev button p *, .st-key-wizard_nav_next button p * {
+  color: #ffffff !important; opacity:1 !important; visibility:visible !important;
 }
 .st-key-wizard_nav_prev button:hover, .st-key-wizard_nav_next button:hover {
   transform: scale(1.08) !important; background: #0b7044 !important; color:white !important;
