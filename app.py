@@ -272,7 +272,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
 
     if step == 1:
         render_page_header("PROJEKT", project["title"], f'{project.get("location") or "Ort nicht angegeben"} · {submitted_at:%d.%m.%Y}')
-        st.image(project["annotated_png"], use_container_width=True)
+        st.image(project["edited_png"], use_container_width=True)
         st.markdown(f'<div class="project-description-strip"><strong>{escape(project["description"])}</strong></div>',unsafe_allow_html=True)
         like_label = "Gefällt mir nicht mehr" if project["liked_by_viewer"] else "Gefällt mir"
         cols=st.columns([1,1])
