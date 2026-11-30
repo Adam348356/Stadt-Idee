@@ -197,7 +197,7 @@ def render_project_cards(projects: list[dict], voter_id: str) -> None:
                 with column.container(key="project_card_" + project["id"]):
                     st.html(card_html)
                     # Transparent native action overlays the card, so the preview itself is clickable.
-                    if st.button("Projekt öffnen", key="open_project_" + project["id"]):
+                    if st.button("Projekt öffnen", key="open_project_" + project["id"], use_container_width=True):
                         st.query_params["projekt"] = project["id"]
                         st.rerun()
 
