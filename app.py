@@ -358,7 +358,7 @@ st.html("""
   z-index: 9999 !important;
   width: 58px !important;
 }
-.st-key-wizard_nav_prev { left: 1.15rem !important; }
+.st-key-wizard_nav_prev { left: 20rem !important; }
 .st-key-wizard_nav_next { right: 1.15rem !important; }
 .st-key-wizard_nav_prev button, .st-key-wizard_nav_next button {
   width: 58px !important; height: 58px !important; min-height:58px !important;
