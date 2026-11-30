@@ -161,7 +161,7 @@ def render_comparison(project: dict, container_key: str) -> None:
             st.html('<div class="comparison-arrow" aria-hidden="true">→</div>')
         with after_column:
             st.html('<span class="comparison-label">NACHHER</span>')
-            st.image(project["annotated_png"], use_container_width=True)
+            st.image(project["edited_png"], use_container_width=True)
         st.markdown(f'<div class="comparison-card-note">{escape(_project_difference_text(project))}</div>', unsafe_allow_html=True)
 
 
