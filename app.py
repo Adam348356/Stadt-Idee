@@ -34,7 +34,7 @@ from project_store import (
     describe_project,
     delete_project,
     save_ai_feedback,
-    get_ai_feedback_summary,
+    get_ai_feedback_summary,\n    get_ai_feedback_for_image,
     load_comments,
     load_featured_project_image,
     load_projects,
@@ -810,7 +810,12 @@ if st.session_state.get("project_creation_dialog_open"):
             try:
                 classification_image=white_background_crop(canvas_rgba,(x,y,width,height))
                 label,confidence=classify_crop(model,classification_image,labels)
-                results.append({"number":number,"label":label,"confidence":confidence,"position":f"x {round(x*scale_x)}, y {round(y*scale_y)} px","size":f"{round(width*scale_x)} × {round(height*scale_y)} px","box":(x,y,width,height),"classification_image":classification_image})
+                crop_buffer=BytesIO(); classification_image.convert("RGB").save(crop_buffer,format="PNG")
+                crop_hash=sha256(crop_buffer.getvalue()).hexdigest()
+                saved_correction=get_ai_feedback_for_image(crop_hash)
+                feedback_applied=bool(saved_correction and saved_correction in EXPECTED_CLASSES)
+                if feedback_applied: label=saved_correction
+                results.append({"number":number,"label":label,"confidence":confidence,"feedback_applied":feedback_applied,"image_hash":crop_hash,"position":f"x {round(x*scale_x)}, y {round(y*scale_y)} px","size":f"{round(width*scale_x)} × {round(height*scale_y)} px","box":(x,y,width,height),"classification_image":classification_image})
             except Exception as exc: failures.append(f"Bereich {number}: {exc}")
         annotated=annotate_regions(composite,results)
         counts=Counter(item["label"] for item in results)
@@ -825,7 +830,7 @@ if st.session_state.get("project_creation_dialog_open"):
                         st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
                         st.caption(f'{item["position"]} · {item["size"]}')
                 if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
-            st.caption("Die Rückmeldungen helfen, Fehlklassifikationen zu erkennen und zukünftige Modellversionen gezielt zu evaluieren. Sie ändern das Modell nicht automatisch.")
+            st.caption("Gespeicherte Korrekturen für identische Bildbereiche werden bei späteren Auswertungen automatisch als Kategorie übernommen. Das Modell selbst wird nicht neu trainiert.")
             with st.expander("KI-Bewertung korrigieren oder Fehler melden", expanded=False):
                 feedback_items = results
                 for feedback_item in feedback_items:
@@ -835,7 +840,7 @@ if st.session_state.get("project_creation_dialog_open"):
                         reason = st.text_area("Was war falsch oder unklar? (optional)", key=f"feedback_reason_{feedback_item['number']}")
                         if st.button("Feedback speichern", key=f"feedback_save_{feedback_item['number']}"):
                             try:
-                                save_ai_feedback(original_label=feedback_item['label'], corrected_label=corrected, confidence=feedback_item['confidence'], reason=reason, username=st.session_state.get('account_username',''))
+                                save_ai_feedback(original_label=feedback_item['label'], corrected_label=corrected, confidence=feedback_item['confidence'], reason=reason, username=st.session_state.get('account_username',''), image_hash=feedback_item.get('image_hash',''))
                                 st.success("Feedback gespeichert. Danke!")
                             except Exception as exc:
                                 st.error(f"Feedback konnte nicht gespeichert werden: {exc}")
