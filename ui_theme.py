@@ -149,7 +149,7 @@ def apply_app_theme() -> None:
         .st-key-image_source [role="radiogroup"] label[data-baseweb="radio"] > div:first-child { display:none; }
         .st-key-image_source [role="radiogroup"] label:has(input:checked) { border-color:#93b9a0; background:var(--city-green-soft); color:var(--city-green-dark); font-weight:750; }
         .st-key-image_source [role="radiogroup"] input[type="radio"] { accent-color:var(--city-green); }
-        .st-key-drawing_panel [data-testid="stCustomComponentV1"] { overflow:hidden; border:1px solid #e4ebe6; border-radius:14px; box-shadow:0 3px 12px rgba(20,55,33,.05); }
+        .st-key-drawing_panel [data-testid="stCustomComponentV1"] { overflow:visible !important; border:1px solid #e4ebe6; border-radius:14px; box-shadow:0 3px 12px rgba(20,55,33,.05); }\n        /* The drawable-canvas v0.9.3 frontend places both canvases absolutely;\n           its root can collapse to zero height. Give the component frame room. */\n        .st-key-drawing_panel [data-testid="stCustomComponentV1"] iframe { min-height: 520px !important; height: auto !important; }
         .st-key-comparison_panel [data-testid="stImage"] img { border:1px solid #e7ece8; }
         .editor-result-caption { margin:.15rem 0 .8rem; color:var(--city-muted); font-size:.9rem; }
         .city-project-card {
