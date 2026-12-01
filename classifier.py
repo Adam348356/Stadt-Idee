@@ -55,7 +55,7 @@ def load_model(model_path: str):
     return compatible_model._model
 
 
-def classify_crop(model, crop_rgb: np.ndarray, labels: list[str]) -> tuple[str, float]:
+def classify_crop(model, crop_rgb: np.ndarray, labels: list[str]) -> tuple[str, float, dict[str, float]]:
     """Classify an RGB crop using the dimensions and normalization expected by TM."""
     if crop_rgb.size == 0 or crop_rgb.shape[0] < 8 or crop_rgb.shape[1] < 8:
         raise ValueError("Der erkannte Ausschnitt ist zu klein.")
