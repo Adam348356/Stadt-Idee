@@ -64,7 +64,16 @@ def classify_crop(model, crop_rgb: np.ndarray, labels: list[str]) -> tuple[str, 
         shape = shape[0]
     height = int(shape[1]) if len(shape) == 4 and shape[1] else 224
     width = int(shape[2]) if len(shape) == 4 and shape[2] else 224
-    rgb = cv2.resize(crop_rgb[:, :, :3], (width, height), interpolation=cv2.INTER_AREA)
+    # Preserve drawing proportions: resize to fit and pad with white rather than stretching.
+    source = crop_rgb[:, :, :3]
+    scale = min(width / source.shape[1], height / source.shape[0])
+    resized_w = max(1, round(source.shape[1] * scale))
+    resized_h = max(1, round(source.shape[0] * scale))
+    resized = cv2.resize(source, (resized_w, resized_h), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
+    rgb = np.full((height, width, 3), 255, dtype=np.uint8)
+    offset_x = (width - resized_w) // 2
+    offset_y = (height - resized_h) // 2
+    rgb[offset_y:offset_y + resized_h, offset_x:offset_x + resized_w] = resized
     batch = np.expand_dims(rgb.astype(np.float32) / 127.5 - 1.0, axis=0)
     predictions = np.asarray(model.predict(batch, verbose=0)).reshape(-1)
     if predictions.size != len(labels):
