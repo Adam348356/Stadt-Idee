@@ -71,5 +71,13 @@ def classify_crop(model, crop_rgb: np.ndarray, labels: list[str]) -> tuple[str, 
         raise ValueError(f"Das Modell liefert {predictions.size} Ausgaben; erwartet werden {len(labels)}.")
     if not np.all(np.isfinite(predictions)):
         raise ValueError("Das Modell hat ungültige Konfidenzwerte geliefert.")
-    index = int(np.argmax(predictions))
-    return labels[index], float(predictions[index])
+    # Keep the complete class-score vector for diagnostics.
+    if np.all(predictions >= 0) and np.all(predictions <= 1) and np.isclose(predictions.sum(), 1.0, atol=0.05):
+        scores = predictions
+    else:
+        shifted = predictions - np.max(predictions)
+        exp_scores = np.exp(shifted)
+        scores = exp_scores / exp_scores.sum()
+    index = int(np.argmax(scores))
+    score_map = {label: float(score) for label, score in zip(labels, scores)}
+    return labels[index], float(scores[index]), score_map
