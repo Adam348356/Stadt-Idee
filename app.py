@@ -811,7 +811,7 @@ if st.session_state.get("project_creation_dialog_open"):
             try:
                 classification_image=white_background_crop(canvas_rgba,(x,y,width,height))
                 label,confidence=classify_crop(model,classification_image,labels)
-                crop_buffer=BytesIO(); classification_image.convert("RGB").save(crop_buffer,format="PNG")
+                crop_buffer=BytesIO(); Image.fromarray(np.asarray(classification_image,dtype=np.uint8)).convert("RGB").save(crop_buffer,format="PNG")
                 crop_hash=sha256(crop_buffer.getvalue()).hexdigest()
                 saved_correction=get_ai_feedback_for_image(crop_hash)
                 feedback_applied=bool(saved_correction and saved_correction in EXPECTED_CLASSES)
