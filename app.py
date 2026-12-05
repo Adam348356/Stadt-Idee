@@ -217,6 +217,7 @@ def show_project_details(project: dict, voter_id: str) -> None:
 
     if st.button("← Zurück zu den Projekten", key=f"detail_back_{project_id}"):
         st.query_params.pop("projekt", None)
+        st.query_params.pop("zurueck", None)
         st.session_state.pop("detail_slider_project", None)
         st.rerun()
 
@@ -405,7 +406,9 @@ elif legacy_navigation == "Idee einreichen":
 elif legacy_navigation == "Analyse":
     st.session_state["main_navigation"] = "Eigene Projekte"
 if st.query_params.get("projekt"):
-    st.session_state["main_navigation"] = "Start"
+    # Keep the originating page selected while a project detail is open.
+    return_page = st.query_params.get("zurueck", "Start")
+    st.session_state["main_navigation"] = "Stadtkarte" if return_page == "Stadtkarte" else "Start"
 
 with st.sidebar:
     st.html(
@@ -682,8 +685,8 @@ if selected_page == "Stadtkarte":
                                 use_container_width=True,
                             ):
                                 st.query_params["projekt"] = selected_map_project["id"]
-                                # The query parameter is handled before the sidebar radio is created.
-                                # Do not mutate its session-state key after the widget exists.
+                                st.query_params["zurueck"] = "Stadtkarte"
+                                # Preserve the map as the return destination for this detail view.
                                 st.rerun()
             else:
                 st.caption("Klicke auf eine Projektmarkierung, um die zugehörige Idee hier anzuzeigen.")
