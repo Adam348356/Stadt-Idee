@@ -562,48 +562,72 @@ if st.query_params.get("projekt"):
 render_editor_page_header()
 
 # Manage projects submitted by the signed-in account.
+own_projects = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
+own_projects = [
+    p for p in own_projects
+    if str(p.get("author", "")).strip().lower()
+    == str(st.session_state.get("account_username", "")).strip().lower()
+]
+
 with st.expander("Meine eingereichten Projekte verwalten", expanded=False):
-    own_projects = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
-    own_projects = [p for p in own_projects if str(p.get("author", "")).strip().lower() == str(st.session_state.get("account_username", "")).strip().lower()]
     if not own_projects:
         st.caption("Du hast noch keine Projekte eingereicht.")
     else:
-        st.caption("Hier kannst du deine eigenen Projekte dauerhaft löschen.")
-        for p in own_projects:
-            with st.container(border=True):
-                st.markdown(f"**{escape(p['title'])}**")
-                st.caption(p.get("location") or "Ort nicht angegeben")
-                st.html("""<style>
-                div[class*="st-key-delete_project_"] button {background:#fff !important;color:#b42318 !important;border:1px solid #f0c7c3 !important;border-radius:12px !important;font-weight:650 !important}
-                div[class*="st-key-delete_project_"] button:hover {background:#fff3f1 !important;border-color:#d92d20 !important}
-                </style>""")
-                if st.button("Projekt löschen", key="delete_project_" + p["id"], type="secondary", use_container_width=True):
-                    st.session_state["delete_project_confirm_id"] = p["id"]
-                    st.rerun()
+        st.caption("Verwalte deine eingereichten Stadtideen an einem Ort.")
+        st.html("""
+        <style>
+        div[class*="st-key-open_project_delete_dialog"] button {
+          background:linear-gradient(115deg,#075b3b 0%,#0b7044 58%,#168354 100%) !important;
+          color:#fff !important;border:1px solid rgba(255,255,255,.18) !important;
+          border-radius:14px !important;font-weight:750 !important;letter-spacing:.01em !important;
+          box-shadow:0 7px 18px rgba(8,78,48,.18),inset 0 1px 0 rgba(255,255,255,.18) !important;
+          transition:transform .18s ease,box-shadow .18s ease,filter .18s ease !important;
+          min-height:3rem !important;
+        }
+        div[class*="st-key-open_project_delete_dialog"] button:hover {
+          filter:brightness(1.08) !important;transform:translateY(-2px) !important;
+          box-shadow:0 11px 24px rgba(8,78,48,.25) !important;
+        }
+        </style>
+        """)
+        if st.button("✦  Projekte löschen", key="open_project_delete_dialog", use_container_width=True):
+            @st.dialog("Deine Projekte verwalten", width="small")
+            def project_deletion_dialog():
+                st.markdown("Wähle das Projekt aus, das du dauerhaft entfernen möchtest.")
+                st.html("<div class='profile-dialog-intro'>Deine eingereichten Projekte</div>")
+                project_by_id = {project["id"]: project for project in own_projects}
+                selected_project_id = st.radio(
+                    "Projekt auswählen",
+                    options=list(project_by_id),
+                    format_func=lambda project_id: (
+                        f"{project_by_id[project_id]['title']} · "
+                        f"{project_by_id[project_id].get('location') or 'Ort nicht angegeben'}"
+                    ),
+                    label_visibility="collapsed",
+                    key="project_delete_selection",
+                )
+                selected_project = project_by_id[selected_project_id]
+                st.markdown(
+                    f"<div class='detail-hero'><strong>{escape(selected_project['title'])}</strong>"
+                    f"<br><span>{escape(selected_project.get('location') or 'Ort nicht angegeben')}</span></div>",
+                    unsafe_allow_html=True,
+                )
+                if st.button("Projekt löschen", key="confirm_selected_project_delete", type="primary", use_container_width=True):
+                    deleted = delete_project(
+                        selected_project_id,
+                        st.session_state.get("account_username", ""),
+                        PROJECTS_DB,
+                    )
+                    if deleted:
+                        st.session_state["project_delete_success"] = True
+                        st.rerun()
+                    else:
+                        st.error("Das Projekt konnte nicht gelöscht werden. Bitte lade die Seite neu.")
+            project_deletion_dialog()
 
 if st.session_state.get("project_delete_success"):
     st.success("Das Projekt wurde erfolgreich gelöscht.")
     st.session_state.pop("project_delete_success", None)
-
-pending_delete_id = st.session_state.get("delete_project_confirm_id")
-if pending_delete_id:
-    pending_project = next((item for item in load_projects(PROJECTS_DB) if item["id"] == pending_delete_id), None)
-    @st.dialog("Projekt löschen", width="small")
-    def confirm_project_deletion():
-        st.markdown("Möchtest du dieses Projekt wirklich dauerhaft löschen?")
-        if pending_project:
-            st.markdown(f"**{escape(pending_project['title'])}**")
-        confirm_col, cancel_col = st.columns(2)
-        if confirm_col.button("Ja, Projekt löschen", type="primary", use_container_width=True):
-            deleted = delete_project(pending_delete_id, st.session_state.get("account_username", ""), PROJECTS_DB)
-            st.session_state.pop("delete_project_confirm_id", None)
-            if deleted:
-                st.session_state["project_delete_success"] = True
-            st.rerun()
-        if cancel_col.button("Abbrechen", use_container_width=True):
-            st.session_state.pop("delete_project_confirm_id", None)
-            st.rerun()
-    confirm_project_deletion()
 
 st.markdown("### Projekt erstellen")
 if st.button("Projekt erstellen", key="launch_project_creation", use_container_width=True):
