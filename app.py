@@ -479,76 +479,202 @@ if selected_page == "Profil":
     st.stop()
 
 if selected_page == "Stadtkarte":
-    render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Wähle eine Markierung aus, um genau dieses Projekt unter der Karte zu sehen.")
+    render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
     projects_for_map = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
-    import pandas as pd
-    import folium
-    from streamlit_folium import st_folium
     if not projects_for_map:
         st.info("Noch keine Projekte vorhanden.")
     else:
         from geopy.geocoders import Nominatim
+        import folium
+        from streamlit_folium import st_folium
 
         @st.cache_data(show_spinner=False)
         def geocode_city_location(address):
             try:
-                point=Nominatim(user_agent="meine_stadt_meine_idee_app").geocode(address,timeout=12,country_codes="de",exactly_one=True)
-                return (point.latitude,point.longitude) if point else None
+                geolocator = Nominatim(user_agent="meine_stadt_meine_idee_app")
+                point = geolocator.geocode(address, timeout=12, country_codes="de", exactly_one=True)
+                return (point.latitude, point.longitude) if point else None
             except Exception:
                 return None
 
-        city_name=str(st.session_state.get("account_city","")).strip()
-        city_coordinates=geocode_city_location(f"{city_name}, Deutschland") if city_name else None
+        city_name = str(st.session_state.get("account_city", "")).strip()
+        city_query = f"{city_name}, Deutschland" if city_name else ""
+        city_coordinates = geocode_city_location(city_query) if city_query else None
+
         st.markdown("#### Projekte auf der Karte")
-        mapped=[]
-        city_suffix=f"{city_name}, Deutschland" if city_name else "Deutschland"
-        with st.spinner("Projektorte werden gesucht …"):
+        st.caption("Wähle eine Markierung aus. Das zugehörige Projekt erscheint anschließend unter der Karte.")
+
+        map_categories = {
+            "Grün & Natur": {
+                "color": "#16834a",
+                "objects": {"Bäume", "Beete", "Blumenbeete", "Grünflächen"},
+            },
+            "Aufenthalt": {
+                "color": "#d97706",
+                "objects": {"Bänke"},
+            },
+            "Verkehr": {
+                "color": "#64748b",
+                "objects": {"Ampeln", "Fahrräder", "Fahrradständer", "Verkehr"},
+            },
+            "Stadtgestaltung": {
+                "color": "#7c3aed",
+                "objects": {"Straßenbeleuchtung", "Gebäude & Brücken", "Stadtinfrastruktur"},
+            },
+            "Gemischte Idee": {
+                "color": "#0f766e",
+                "objects": set(),
+            },
+        }
+
+        def categorize_project(project):
+            active = {label for label, amount in project.get("counts", {}).items() if int(amount) > 0}
+            matches = [name for name, spec in map_categories.items() if active & spec["objects"]]
+            if len(matches) > 1:
+                return "Gemischte Idee", map_categories["Gemischte Idee"]["color"]
+            if matches:
+                category = matches[0]
+                return category, map_categories[category]["color"]
+            return "Andere Idee", "#64748b"
+
+        legend_items = [
+            ("#16834a", "Grün & Natur"),
+            ("#d97706", "Aufenthalt"),
+            ("#64748b", "Verkehr"),
+            ("#7c3aed", "Stadtgestaltung"),
+            ("#0f766e", "Gemischte Idee"),
+            ("#475569", "Andere Idee"),
+        ]
+        st.html('<div class="city-map-legend">'+''.join(f'<span class="city-map-legend-item"><i style="background:{color}"></i>{label}</span>' for color,label in legend_items)+'</div>')
+
+        mapped, unmapped = [], []
+        city_suffix = f"{city_name}, Deutschland" if city_name else "Deutschland"
+        with st.spinner("Projektorte werden präzise gesucht …"):
             for project in projects_for_map:
-                address=str(project.get("location","")).strip()
-                if not address: continue
-                query=f"{address}, {city_suffix}" if city_name.casefold() not in address.casefold() else f"{address}, Deutschland"
-                coordinates=geocode_city_location(query)
+                address = str(project.get("location", "")).strip()
+                category, marker_color = categorize_project(project)
+                if not address:
+                    unmapped.append(project)
+                    continue
+                geocode_query = f"{address}, {city_suffix}" if city_name.casefold() not in address.casefold() else f"{address}, Deutschland"
+                coordinates = geocode_city_location(geocode_query)
                 if coordinates:
-                    active={label for label,amount in project.get("counts",{}).items() if int(amount)>0}
-                    if active & {"Bäume","Beete"}: color="#23834b"
-                    elif "Fahrradständer" in active: color="#2878c7"
-                    elif "Bänke" in active: color="#e39a24"
-                    else: color="#64748b"
-                    mapped.append((project,coordinates,color))
+                    mapped.append({
+                        "id": project["id"],
+                        "latitude": coordinates[0],
+                        "longitude": coordinates[1],
+                        "title": project["title"],
+                        "location": address,
+                        "category": category,
+                        "color": marker_color,
+                    })
+                else:
+                    unmapped.append(project)
+
         if city_coordinates:
-            city_map=folium.Map(location=city_coordinates,zoom_start=13,tiles="OpenStreetMap")
-            for project,coordinates,color in mapped:
-                folium.CircleMarker(location=coordinates,radius=9,color=color,fill=True,fill_color=color,fill_opacity=.9,
-                    tooltip=project["title"]).add_to(city_map)
-            map_state=st_folium(city_map,height=500,width=None,key="city_projects_map",returned_objects=["last_object_clicked"])
-            clicked=map_state.get("last_object_clicked") if map_state else None
-            if clicked and mapped:
-                click_lat=float(clicked.get("lat",0)); click_lon=float(clicked.get("lng",0))
-                nearest=min(mapped,key=lambda item:(item[1][0]-click_lat)**2+(item[1][1]-click_lon)**2)
-                if (nearest[1][0]-click_lat)**2+(nearest[1][1]-click_lon)**2 < 0.0000005:
-                    st.session_state["selected_map_project_id"]=nearest[0]["id"]
-            selected_map_id=st.session_state.get("selected_map_project_id")
-            selected_project=next((item for item in projects_for_map if item["id"]==selected_map_id),None)
-            st.markdown("#### Ausgewähltes Projekt")
-            if selected_project:
-                with st.container(border=True):
-                    image_col,details_col=st.columns([1,2])
-                    with image_col: st.image(selected_project["edited_png"],use_container_width=True)
-                    with details_col:
-                        st.markdown(f'**{escape(selected_project["title"])}**')
-                        st.caption(selected_project.get("location") or "Ort nicht angegeben")
-                        st.write(selected_project["description"])
-                        st.caption(f'{selected_project["like_count"]} Unterstützungen · {selected_project["comment_count"]} Kommentare')
-                        if st.button("Projekt ansehen",key="map_open_"+selected_project["id"],use_container_width=True):
-                            st.query_params["projekt"]=selected_project["id"]
-                            st.session_state["main_navigation"]="Start"
-                            st.rerun()
+            # Restore the original OpenStreetMap basemap and its restrained
+            # grayscale treatment. The CSS is injected into Folium's iframe;
+            # filtering the whole tile pane preserves the original map style.
+            city_map = folium.Map(
+                location=city_coordinates,
+                zoom_start=13,
+                tiles="OpenStreetMap",
+                control_scale=True,
+            )
+            from branca.element import Element
+            city_map.get_root().header.add_child(Element("""
+                <style>
+                    .leaflet-tile-pane {
+                        filter: grayscale(0.75) saturate(0.35)
+                                contrast(0.90) brightness(1.04);
+                    }
+                </style>
+            """))
+            # Combine projects with identical coordinates into one clickable marker.
+            grouped_points = {}
+            for point in mapped:
+                coordinate_key = (round(point["latitude"], 6), round(point["longitude"], 6))
+                grouped_points.setdefault(coordinate_key, []).append(point)
+
+            for coordinate_key, location_points in grouped_points.items():
+                project_ids = [str(point["id"]) for point in location_points]
+                marker_color = location_points[0]["color"] if len({p["color"] for p in location_points}) == 1 else "#0f766e"
+                marker_title = (
+                    f'{len(location_points)} Projekte an diesem Ort'
+                    if len(location_points) > 1
+                    else location_points[0]["title"]
+                )
+                folium.CircleMarker(
+                    location=[coordinate_key[0], coordinate_key[1]],
+                    radius=10 if len(location_points) > 1 else 9,
+                    color=marker_color,
+                    fill=True,
+                    fill_color=marker_color,
+                    fill_opacity=0.92,
+                    tooltip=marker_title,
+                    popup=folium.Popup("||".join(project_ids), parse_html=False),
+                ).add_to(city_map)
+
+            map_result = st_folium(
+                city_map,
+                height=500,
+                use_container_width=True,
+                returned_objects=["last_object_clicked_popup"],
+                key="city_projects_map",
+            )
+            clicked_popup = (map_result or {}).get("last_object_clicked_popup")
+            valid_project_ids = {str(project["id"]) for project in projects_for_map}
+            if clicked_popup:
+                clicked_ids = [
+                    project_id for project_id in str(clicked_popup).split("||")
+                    if project_id in valid_project_ids
+                ]
+                if clicked_ids:
+                    st.session_state["selected_map_project_ids"] = clicked_ids
+
+            selected_map_ids = st.session_state.get("selected_map_project_ids", [])
+            selected_map_projects = [
+                project for project in projects_for_map
+                if str(project["id"]) in selected_map_ids
+            ]
+            if selected_map_projects:
+                st.markdown(
+                    "#### Projekte an diesem Ort"
+                    if len(selected_map_projects) > 1
+                    else "#### Ausgewähltes Projekt"
+                )
+                for project_index, selected_map_project in enumerate(selected_map_projects):
+                    with st.container(border=True):
+                        image_col, details_col = st.columns([1, 2], vertical_alignment="center")
+                        with image_col:
+                            st.image(selected_map_project["edited_png"], use_container_width=True)
+                        with details_col:
+                            st.markdown(f'**{escape(selected_map_project["title"])}**')
+                            st.caption(selected_map_project.get("location") or "Ort nicht angegeben")
+                            st.write(selected_map_project["description"])
+                            st.caption(
+                                f'{selected_map_project["like_count"]} Unterstützungen · '
+                                f'{selected_map_project["comment_count"]} Kommentare'
+                            )
+                            if st.button(
+                                "Projekt öffnen",
+                                key=f"open_selected_map_project_{selected_map_project['id']}",
+                                use_container_width=True,
+                            ):
+                                st.query_params["projekt"] = selected_map_project["id"]
+                                st.session_state["main_navigation"] = "Start"
+                                st.rerun()
             else:
-                st.info("Klicke auf eine Markierung in der Karte, um das zugehörige Projekt hier anzuzeigen.")
+                st.caption("Klicke auf eine Projektmarkierung, um die zugehörige Idee hier anzuzeigen.")
         else:
             st.info("Deine Wohnstadt konnte nicht geortet werden. Bitte prüfe sie im Profil.")
-        if len(mapped)<len(projects_for_map):
-            st.caption(f"{len(mapped)} von {len(projects_for_map)} Projekten konnten auf der Karte verortet werden.")
+
+        if mapped:
+            st.caption(f"{len(mapped)} Projekte korrekt geortet · {len(projects_for_map)} Projekte in deiner Stadt")
+        elif projects_for_map:
+            st.info("Es konnten keine Projektorte geortet werden. Bitte gib im Projekt eine Straße, einen Platz oder eine Hausnummer an.")
+        if unmapped:
+            st.caption(f"{len(unmapped)} Projekt(e) konnten nicht geortet werden und haben deshalb keine Kartenmarkierung.")
     st.stop()
 
 if selected_page == "Start":
