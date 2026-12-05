@@ -140,9 +140,15 @@ def _toggle_project_analysis(project_id: str) -> None:
 def _project_difference_text(project: dict) -> str:
     singular = {
         "Bäume": "Baum",
-        "Beete": "Beet",
-        "Fahrradständer": "Fahrradständer",
+        "Blumenbeete": "Blumenbeet",
+        "Grünflächen": "Grünfläche",
         "Bänke": "Bank",
+        "Ampeln": "Ampel",
+        "Straßenbeleuchtung": "Straßenleuchte",
+        "Fahrräder": "Fahrrad",
+        "Gebäude & Brücken": "Gebäude oder Brücke",
+        "Verkehr": "Verkehrselement",
+        "Stadtinfrastruktur": "Infrastrukturelement",
     }
     additions = []
     for label in EXPECTED_CLASSES:
@@ -484,9 +490,6 @@ if selected_page == "Profil":
     st.stop()
 
 if selected_page == "Stadtkarte":
-    # If a project was opened from a map marker, render the exact same
-    # four-slide detail view used by the Start page. This also avoids relying
-    # on the sidebar radio widget to switch pages during the same rerun.
     map_open_project_id = st.query_params.get("projekt")
     if map_open_project_id:
         map_voter_id = st.session_state.setdefault("project_voter_id", uuid4().hex)
@@ -503,7 +506,7 @@ if selected_page == "Stadtkarte":
             show_project_details(map_detail_project, map_voter_id)
             st.stop()
         st.query_params.pop("projekt", None)
-
+        st.query_params.pop("zurueck", None)
     render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
     projects_for_map = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
     if not projects_for_map:
@@ -738,8 +741,8 @@ render_editor_page_header()
 # Manage projects submitted by the signed-in account.
 own_projects = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
 own_projects = [
-    p for p in own_projects
-    if str(p.get("author", "")).strip().lower()
+    project for project in own_projects
+    if str(project.get("author", "")).strip().lower()
     == str(st.session_state.get("account_username", "")).strip().lower()
 ]
 
@@ -918,7 +921,7 @@ if st.session_state.get("project_creation_dialog_open"):
                 move_slide(slide + 1)
         
         
-        @st.cache_resource(show_spinner="KI-Modell wird geladen …")
+        @st.cache_resource(show_spinner="Dein vortrainiertes KI-Modell wird geladen …")
         def cached_model(model_path: str, model_mtime_ns: int):
             return load_model(model_path)
         
@@ -1048,13 +1051,15 @@ if st.session_state.get("project_creation_dialog_open"):
             edited_col.image(composite,caption="Nachher · Entwurf",use_container_width=True)
         
         try:
-            if not MODEL_PATH.is_file() or not LABELS_PATH.is_file(): raise FileNotFoundError("Modelldatei oder Labels fehlen.")
+            if not MODEL_PATH.is_file() or not LABELS_PATH.is_file():
+                raise FileNotFoundError("Modelldatei oder Labels fehlen.")
             labels=read_labels(LABELS_PATH)
-            model=cached_model(str(MODEL_PATH),MODEL_PATH.stat().st_mtime_ns)
+            model=cached_model(str(MODEL_PATH), MODEL_PATH.stat().st_mtime_ns)
             output_shape=model.output_shape[0] if isinstance(model.output_shape,list) else model.output_shape
-            if output_shape[-1]!=len(EXPECTED_CLASSES): raise ValueError("Das Modell muss vier Ausgabeklassen besitzen.")
+            if output_shape[-1] != len(EXPECTED_CLASSES):
+                raise ValueError("Das vortrainierte Modell muss vier Ausgabeklassen besitzen.")
         except Exception as exc:
-            st.error(f"Die KI-Auswertung kann nicht geladen werden: {exc}")
+            st.error(f"Dein vortrainiertes KI-Modell kann nicht geladen werden: {exc}")
             st.stop()
         
         results=[]; failures=[]
@@ -1078,7 +1083,7 @@ if st.session_state.get("project_creation_dialog_open"):
                 annotated_col.image(annotated,caption="KI-erkannt",use_container_width=True)
                 with count_col:
                     st.markdown("#### Anzahl je Kategorie")
-                    for name in EXPECTED_CLASSES: st.metric(name,counts.get(name,0))
+                    for name,amount in sorted(counts.items()): st.metric(name,amount)
                     for item in results:
                         st.image(item["classification_image"],caption=f'{item["number"]}. {item["label"]} · {item["confidence"]:.0%}',width=140)
                         st.caption(f'{item["position"]} · {item["size"]}')
@@ -1086,7 +1091,7 @@ if st.session_state.get("project_creation_dialog_open"):
                             for class_name in labels:
                                 st.write(str(class_name) + ": " + str(round(item["class_scores"].get(class_name, 0)*100,1)) + "%")
                 if failures: st.warning("Einige Bereiche wurden übersprungen: "+"; ".join(failures))
-            st.caption("Gespeicherte Korrekturen für identische Bildbereiche werden bei späteren Auswertungen automatisch als Kategorie übernommen. Das Modell selbst wird nicht neu trainiert.")
+            st.caption("Gespeicherte Korrekturen für identische Bildbereiche werden bei späteren Auswertungen automatisch als Kategorie übernommen. Das vortrainierte Modell selbst wird nicht neu trainiert.")
             with st.expander("KI-Bewertung korrigieren oder Fehler melden", expanded=False):
                 feedback_items = results
                 for feedback_item in feedback_items:
