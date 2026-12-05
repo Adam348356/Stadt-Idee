@@ -479,6 +479,26 @@ if selected_page == "Profil":
     st.stop()
 
 if selected_page == "Stadtkarte":
+    # If a project was opened from a map marker, render the exact same
+    # four-slide detail view used by the Start page. This also avoids relying
+    # on the sidebar radio widget to switch pages during the same rerun.
+    map_open_project_id = st.query_params.get("projekt")
+    if map_open_project_id:
+        map_voter_id = st.session_state.setdefault("project_voter_id", uuid4().hex)
+        map_detail_projects = load_projects(
+            PROJECTS_DB,
+            map_voter_id,
+            city=st.session_state.get("account_city", ""),
+        )
+        map_detail_project = next(
+            (item for item in map_detail_projects if item["id"] == map_open_project_id),
+            None,
+        )
+        if map_detail_project is not None:
+            show_project_details(map_detail_project, map_voter_id)
+            st.stop()
+        st.query_params.pop("projekt", None)
+
     render_page_header("GEMEINSAM GESTALTEN", "Stadtkarte", "Entdecke eingereichte Ideen an ihren konkreten Orten.")
     projects_for_map = load_projects(PROJECTS_DB, city=st.session_state.get("account_city", ""))
     if not projects_for_map:
