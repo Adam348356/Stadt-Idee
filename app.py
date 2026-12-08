@@ -495,6 +495,8 @@ if selected_page == "Profil":
                 st.html("<div class='profile-attribute-label'>WOHNSTADT</div>")
                 st.markdown(f"<div class='profile-attribute-value'>{escape(city)}</div>", unsafe_allow_html=True)
             st.caption("Dein Profil ist der Ausgangspunkt für deine Ideen in der Stadt.")
+            st.markdown("#### Über die App")
+            st.info("Diese App wurde mit Unterstützung künstlicher Intelligenz (KI) entwickelt.\n\n**KI-Modell:** Eigenes Keras-Bilderkennungsmodell, trainiert mit Google Teachable Machine.")
     st.stop()
 
 if selected_page == "Stadtkarte":
